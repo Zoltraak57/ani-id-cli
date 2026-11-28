@@ -1,5 +1,7 @@
 # ani-id-cli
 
+Inspired by https://github.com/pystardust/ani-cli
+
 CLI shell POSIX untuk mencari, streaming, dan mengunduh anime subtitle
 Indonesia dari [otakudesu.blog](https://otakudesu.blog). Alurnya mengikuti
 `ani-cli`: cari judul → pilih anime → pilih episode → putar, lalu lanjut ke
