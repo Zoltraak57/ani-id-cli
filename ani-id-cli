@@ -326,6 +326,14 @@ ajax() {
 
 # UI
 
+# fzf keeps ANSI escapes in --prompt; rofi and dmenu would print them raw.
+menu_label() {
+    case "$menu_program" in
+        fzf) printf '\033[1;31m%s \033[1;97m%s\033[0m' "$1" "$2" ;;
+        *) printf '%s %s' "$1" "$2" ;;
+    esac
+}
+
 menu() {
     case "$menu_program" in
         fzf) fzf --reverse --cycle --prompt "$1" ;;
@@ -521,7 +529,7 @@ load_episodes() {
     if [ -n "$ep_no" ]; then
         [ -z "$(expand_range "$ep_no" "$_ep_list")" ] && die "Invalid episode!"
     else
-        _sel="$(printf '%s\n' "$_episode_maps" | nth "Select episode: " 1)"
+        _sel="$(printf '%s\n' "$_episode_maps" | nth "$(menu_label "Select" "episode: ")" 1)"
         [ -z "$_sel" ] && die "Invalid episode selection"
         ep_no="$(printf '%s' "$_sel" | cut -f1)"
     fi
@@ -540,7 +548,7 @@ load_search() {
     if [ -n "$index" ]; then
         _sel="$(printf '%s\n' "$_anime_list" | sed -n "${index}p")"
     else
-        _sel="$(printf '%s\n' "$_anime_list" | nth "Select anime: " 2)"
+        _sel="$(printf '%s\n' "$_anime_list" | nth "$(menu_label "Select" "anime: ")" 2)"
     fi
     [ -z "$_sel" ] && die "Invalid anime selection"
     anime_url="$(printf '%s' "$_sel" | cut -f1)"
@@ -555,7 +563,7 @@ load_history() {
     if [ -n "$index" ]; then
         _sel="$(printf '%s\n' "$_hist" | sed -n "${index}p")"
     else
-        _sel="$(printf '%s\n' "$_hist" | nth "Continue watching: " 1)"
+        _sel="$(printf '%s\n' "$_hist" | nth "$(menu_label "Continue" "watching: ")" 1)"
     fi
     [ -z "$_sel" ] && die "Invalid selection"
     anime_url="$(printf '%s' "$_sel" | cut -f2)"
@@ -682,7 +690,7 @@ main() {
 
     while :; do
         _cmd="$(printf 'next\nreplay\nprevious\nselect\nchange_quality\nquit' |
-            nth "Playing $anime_title episode $ep_no... ")"
+            nth "$(menu_label "Playing" "$anime_title episode $ep_no... ")")"
         case "$_cmd" in
             next)
                 ep_no="$(printf '%s\n' "$_ep_list" | sed -n "/^${ep_no}\$/{n;p;}")"
@@ -694,12 +702,12 @@ main() {
                 [ -z "$ep_no" ] && die "Out of range"
                 ;;
             select)
-                _sel="$(printf '%s\n' "$_episode_maps" | nth "Select episode: " 1)"
+                _sel="$(printf '%s\n' "$_episode_maps" | nth "$(menu_label "Select" "episode: ")" 1)"
                 [ -z "$_sel" ] && continue
                 ep_no="$(printf '%s' "$_sel" | cut -f1)"
                 ;;
             change_quality)
-                _newq="$(printf 'best\n720p\n480p\n360p' | nth "Select quality: ")"
+                _newq="$(printf 'best\n720p\n480p\n360p' | nth "$(menu_label "Select" "quality: ")")"
                 [ -z "$_newq" ] && continue
                 quality="$_newq"
                 ;;

@@ -57,3 +57,10 @@ assert_eq "$(printf 'https://x/1\tOne Piece')" \
     "$( ( menu() { sed -n '1p'; }
          printf 'https://x/1\tOne Piece\nhttps://x/2\tNaruto\n' | nth "Select anime: " 2 ) )" \
     "nth shows titles for search results"
+
+assert_eq "$(printf '\033[1;31mPlaying \033[1;97mAishiteru episode 12... \033[0m')" \
+    "$( ( menu_program=fzf; menu_label "Playing" "Aishiteru episode 12... " ) )" \
+    "menu_label colors fzf prompts red and white"
+assert_eq "Playing Aishiteru" \
+    "$( ( menu_program=dmenu; menu_label "Playing" "Aishiteru" ) )" \
+    "menu_label keeps rofi and dmenu prompts plain"
