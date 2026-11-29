@@ -8,6 +8,10 @@
 <br>
 </p>
 
+<p align="center">
+  <img src="assets/logo-bubble.svg" alt="ani-id-cli" width="420">
+</p>
+
 <p align=center>
 <b>English</b> · <a href="README.id.md">Bahasa Indonesia</a>
 </p>
