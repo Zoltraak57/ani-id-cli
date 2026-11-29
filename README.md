@@ -9,6 +9,10 @@
 </p>
 
 <p align=center>
+<img width="760" height="256" alt="logo-bubble" src="https://github.com/user-attachments/assets/1ff74a54-50c5-4d88-85a7-4ea428f4f3b4" />
+
+
+<p align=center>
 <b>English</b> · <a href="README.id.md">Bahasa Indonesia</a>
 </p>
 
