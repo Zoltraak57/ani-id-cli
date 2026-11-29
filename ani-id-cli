@@ -336,6 +336,7 @@ menu() {
 }
 
 # Number the candidates and return the chosen original line.
+# Optional second argument picks which tab-separated field to show in the menu.
 nth() {
     _stdin="$(cat)"
     [ -z "$_stdin" ] && return 1
@@ -344,7 +345,12 @@ nth() {
         printf '%s\n' "$_stdin"
         return 0
     fi
-    _sel="$(printf '%s\n' "$_stdin" | nl -w 2 -s ') ' | menu "$1")"
+    if [ -n "$2" ]; then
+        _display="$(printf '%s\n' "$_stdin" | cut -f"$2")"
+    else
+        _display="$_stdin"
+    fi
+    _sel="$(printf '%s\n' "$_display" | nl -w 2 -s ') ' | menu "$1")"
     [ -z "$_sel" ] && return 1
     _n="$(printf '%s\n' "$_sel" | sed -nE 's/^ *([0-9]+)\).*/\1/p')"
     [ -z "$_n" ] && return 1
@@ -515,7 +521,7 @@ load_episodes() {
     if [ -n "$ep_no" ]; then
         [ -z "$(expand_range "$ep_no" "$_ep_list")" ] && die "Invalid episode!"
     else
-        _sel="$(printf '%s\n' "$_episode_maps" | nth "Select episode: ")"
+        _sel="$(printf '%s\n' "$_episode_maps" | nth "Select episode: " 1)"
         [ -z "$_sel" ] && die "Invalid episode selection"
         ep_no="$(printf '%s' "$_sel" | cut -f1)"
     fi
@@ -534,7 +540,7 @@ load_search() {
     if [ -n "$index" ]; then
         _sel="$(printf '%s\n' "$_anime_list" | sed -n "${index}p")"
     else
-        _sel="$(printf '%s\n' "$_anime_list" | nth "Select anime: ")"
+        _sel="$(printf '%s\n' "$_anime_list" | nth "Select anime: " 2)"
     fi
     [ -z "$_sel" ] && die "Invalid anime selection"
     anime_url="$(printf '%s' "$_sel" | cut -f1)"
@@ -549,7 +555,7 @@ load_history() {
     if [ -n "$index" ]; then
         _sel="$(printf '%s\n' "$_hist" | sed -n "${index}p")"
     else
-        _sel="$(printf '%s\n' "$_hist" | nth "Continue watching: ")"
+        _sel="$(printf '%s\n' "$_hist" | nth "Continue watching: " 1)"
     fi
     [ -z "$_sel" ] && die "Invalid selection"
     anime_url="$(printf '%s' "$_sel" | cut -f2)"
@@ -688,7 +694,7 @@ main() {
                 [ -z "$ep_no" ] && die "Out of range"
                 ;;
             select)
-                _sel="$(printf '%s\n' "$_episode_maps" | nth "Select episode: ")"
+                _sel="$(printf '%s\n' "$_episode_maps" | nth "Select episode: " 1)"
                 [ -z "$_sel" ] && continue
                 ep_no="$(printf '%s' "$_sel" | cut -f1)"
                 ;;

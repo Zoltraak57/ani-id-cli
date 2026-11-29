@@ -41,3 +41,19 @@ assert_eq "1" "$(next_after 99 "$_eps")" "next_after falls back to the first epi
 assert_eq "Horimiya" "$(normalize_query '"Horimiya"')" "normalize_query strips double quotes"
 assert_eq "Horimiya" "$(normalize_query "'Horimiya'")" "normalize_query strips single quotes"
 assert_eq "Kimi no Na wa" "$(normalize_query '  Kimi no Na wa  ')" "normalize_query trims surrounding spaces"
+
+_nth_menu=$(mktemp)
+( menu() { cat >"$_nth_menu"; return 1; }
+  printf '1\thttps://otakudesu.blog/episode/a-1/\n2\thttps://otakudesu.blog/episode/a-2/\n' | nth "Select episode: " 1 ) >/dev/null 2>&1
+assert_eq "$(printf ' 1) 1\n 2) 2')" "$(cat "$_nth_menu")" "nth hides the URL column from the episode menu"
+rm -f "$_nth_menu"
+
+assert_eq "$(printf '2\thttps://otakudesu.blog/episode/a-2/')" \
+    "$( ( menu() { sed -n '2p'; }
+         printf '1\thttps://otakudesu.blog/episode/a-1/\n2\thttps://otakudesu.blog/episode/a-2/\n' | nth "Select episode: " 1 ) )" \
+    "nth still returns the full line for the chosen entry"
+
+assert_eq "$(printf 'https://x/1\tOne Piece')" \
+    "$( ( menu() { sed -n '1p'; }
+         printf 'https://x/1\tOne Piece\nhttps://x/2\tNaruto\n' | nth "Select anime: " 2 ) )" \
+    "nth shows titles for search results"
