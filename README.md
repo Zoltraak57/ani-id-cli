@@ -1,87 +1,136 @@
-# ani-id-cli
+<p align=center>
+<br>
+<a href="https://github.com/Zoltraak57/ani-id-cli/pulls"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg"></a>
+<a href="#tier-1-linux-macos-android"><img src="https://img.shields.io/badge/os-linux-brightgreen"></a>
+<a href="#tier-1-linux-macos-android"><img src="https://img.shields.io/badge/os-mac-brightgreen"></a>
+<a href="#tier-1-linux-macos-android"><img src="https://img.shields.io/badge/os-android-yellow"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue"></a>
+<br>
+</p>
 
-Inspired by https://github.com/pystardust/ani-cli
+<p align=center>
+Inspired by <a href="https://github.com/pystardust/ani-cli">ani-cli</a>
+</p>
 
-CLI shell POSIX untuk mencari, streaming, dan mengunduh anime subtitle
-Indonesia dari [otakudesu.blog](https://otakudesu.blog). Alurnya mengikuti
-`ani-cli`: cari judul → pilih anime → pilih episode → putar, lalu lanjut ke
-episode berikutnya.
+<h3 align="center">
+CLI shell untuk mencari, streaming, dan mengunduh anime subtitle Indonesia dari <a href="https://otakudesu.blog">Otakudesu</a>.
+</h3>
 
-Tanpa browser dan tanpa aplikasi GUI. Satu file `sh` untuk Linux, macOS, dan
-Termux, dengan `fzf` sebagai menu dan `mpv`/`vlc` sebagai player. Di Android,
-CLI meluncurkan APK mpv atau VLC lewat `am`.
-
-## Demo
+<h1 align="center">
+Showcase
+</h1>
 
 ![Demo ani-id-cli](demo/ani-id-cli.webp)
 
-## Fitur
+## Table of Contents
 
-- Pencarian judul langsung dari Otakudesu.
-- Daftar episode urut dari yang paling awal, termasuk episode desimal (8.5).
-- Streaming ke `mpv` (default) atau `vlc`.
-- Unduh episode lewat `yt-dlp` (fallback `curl`).
-- Pilih kualitas `best`, `720p`, `480p`, atau `360p` (best-effort, lihat
-  catatan di bawah).
-- Riwayat tontonan dan lanjut dari episode berikutnya (`-c`).
-- Rentang episode: `-e 5-7`, `-e "5 6"`, `-e -1` (terakhir).
+- [Kalau ada error](#kalau-ada-error)
+- [Install](#install)
+  - [Tier 1: Linux, macOS, Android](#tier-1-linux-macos-android)
+  - [Dari source](#dari-source)
+- [Uninstall](#uninstall)
+- [Dependensi](#dependensi)
+- [Penggunaan](#penggunaan)
+- [FAQ](#faq)
+- [Kontribusi](#kontribusi)
+- [Lisensi](#lisensi)
+- [Disclaimer](#disclaimer)
 
-## Dependensi
+## Kalau ada error
 
-Wajib:
+Kalau video gagal diputar, coba ulangi perintahnya. CLI sudah mencoba mirror
+lain secara otomatis dan memilih URL yang benar-benar merespons.
 
-- `curl`, `sed`, `grep`, `awk`
-- `fzf` (atau `rofi`/`dmenu`)
-- `mpv` (atau `vlc`)
-
-Untuk unduh:
-
-- `yt-dlp` (disarankan) atau `curl`
-
-Contoh instalasi di Debian/Ubuntu:
+Untuk melihat URL yang dipilih:
 
 ```sh
-sudo apt install curl fzf mpv yt-dlp
+ani-id-cli --debug -e 1 "judul anime"
 ```
 
-Arch:
+Kalau masih bermasalah, pastikan sudah versi terbaru:
 
 ```sh
-sudo pacman -S curl fzf mpv yt-dlp
+git pull
 ```
 
-Termux (Android):
+Lalu buka [issue](https://github.com/Zoltraak57/ani-id-cli/issues) dengan
+output `--debug` dan nama episode yang gagal.
+
+## Install
+
+### Tier 1: Linux, macOS, Android
+
+*Platform yang didukung dan diuji.*
+
+<details><summary><b>Linux</b></summary>
+
+#### Debian / Ubuntu
+
+Unduh `.deb` dari [release terbaru](https://github.com/Zoltraak57/ani-id-cli/releases/latest):
 
 ```sh
-pkg up -y
-pkg install curl fzf python termux-am
-pip install yt-dlp
+wget https://github.com/Zoltraak57/ani-id-cli/releases/latest/download/ani-id-cli_0.2.0_all.deb
+sudo apt install ./ani-id-cli_0.2.0_all.deb
 ```
 
-Player tidak dipasang lewat `pkg`; gunakan APK mpv atau VLC dari Play Store
-atau F-Droid. Lihat [Termux / Android](#termux--android).
+#### Arch / CachyOS
 
-## Instalasi
+Build dari resep AUR yang ada di repo:
 
 ```sh
-git clone https://github.com/Zoltraak57/ani-id-cli.git ani-id-cli
+git clone https://github.com/Zoltraak57/ani-id-cli.git
+cd ani-id-cli/packaging/aur
+makepkg -si
+```
+
+Setelah paket dipublikasikan ke AUR, bisa juga:
+
+```sh
+yay -S ani-id-cli
+```
+
+#### Distro lain
+
+Gunakan [instalasi dari source](#dari-source). Pastikan `curl`, `fzf`, dan
+`mpv`/`vlc` tersedia.
+
+</details>
+
+<details><summary><b>macOS</b></summary>
+
+Install dependensi dengan Homebrew:
+
+```sh
+brew install fzf mpv yt-dlp
+```
+
+Lalu install CLI dari source:
+
+```sh
+git clone https://github.com/Zoltraak57/ani-id-cli.git
 cd ani-id-cli
-chmod +x ani-id-cli
-install -Dm755 ani-id-cli ~/.local/bin/ani-id-cli
+mkdir -p ~/.local/bin
+cp ani-id-cli ~/.local/bin/ani-id-cli
+chmod +x ~/.local/bin/ani-id-cli
 ```
 
 Pastikan `~/.local/bin` ada di `PATH`.
 
-## Termux / Android
+</details>
 
-`ani-id-cli` belum ada di repo Termux, jadi dipasang manual. Pasang
-dependensinya dulu:
+<details><summary><b>Android (Termux)</b></summary>
+
+Install Termux, lalu:
 
 ```sh
 pkg up -y
 pkg install curl fzf python termux-am git
 pip install yt-dlp
+```
 
+Install CLI:
+
+```sh
 git clone https://github.com/Zoltraak57/ani-id-cli.git
 cd ani-id-cli
 install -Dm755 ani-id-cli "$PREFIX/bin/ani-id-cli"
@@ -90,34 +139,102 @@ install -Dm755 ani-id-cli "$PREFIX/bin/ani-id-cli"
 Di Android 14, `termux-am` wajib dipasang supaya perintah `am` bisa membuka
 aplikasi lain.
 
-### Player
+#### Player
 
 Pakai APK **mpv** atau **VLC** dari Play Store/F-Droid, bukan paket `mpv` dari
 repo Termux. APK tidak terlihat dari Termux, jadi pengecekan player otomatis
 dilewati dan CLI hanya memberi peringatan.
 
-Untuk mpv, izinkan akses storage lalu tambahkan baris ini di
-**MPV → Settings → Advanced → mpv.conf**:
+Untuk mpv:
 
+- Jalankan `termux-setup-storage` dan izinkan akses penyimpanan.
+- Buka **MPV → Settings → Advanced → mpv.conf**, lalu tambahkan:
+
+  ```txt
+  include="/storage/emulated/0/mpv/mpv.config.mp4"
+  ```
+
+- Izinkan akses storage (photos/videos di Android baru) untuk Termux dan mpv.
+
+CLI menulis referrer dan User-Agent ke file itu sebelum memutar, karena
+mpv-android tidak menerima opsi playback lewat intent.
+
+VLC tidak butuh config tambahan; pilih dengan:
+
+```sh
+ani-id-cli --vlc "judul anime"
 ```
-include="/storage/emulated/0/mpv/mpv.config.mp4"
-```
 
-Jalankan `termux-setup-storage` dan izinkan akses penyimpanan untuk Termux
-maupun mpv. CLI menulis referrer dan User-Agent ke file itu sebelum memutar,
-karena mpv-android tidak menerima opsi playback lewat intent.
-
-VLC tidak butuh config tambahan; pilih dengan `ani-id-cli --vlc "judul"`.
-
-### Catatan
+#### Catatan
 
 Kalau tetap ingin memakai paket `mpv` dari Termux (bukan APK), playback hanya
-tampil di terminal. Jalankan dengan `--no-detach` dan, bila perlu, paksa output
-terminal:
+tampil di terminal:
 
 ```sh
 ANI_ID_PLAYER_FLAGS="--vo=tct" ani-id-cli --no-detach "one piece"
 ```
+
+</details>
+
+### Dari source
+
+Cocok untuk distro lain atau kalau ingin versi terbaru. Install dulu
+[dependensinya](#dependensi).
+
+```sh
+git clone https://github.com/Zoltraak57/ani-id-cli.git
+cd ani-id-cli
+mkdir -p ~/.local/bin
+cp ani-id-cli ~/.local/bin/ani-id-cli
+chmod +x ~/.local/bin/ani-id-cli
+```
+
+Pastikan `~/.local/bin` ada di `PATH`.
+
+## Uninstall
+
+<details>
+
+- Debian/Ubuntu:
+
+  ```sh
+  sudo apt remove ani-id-cli
+  ```
+
+- Arch/CachyOS:
+
+  ```sh
+  sudo pacman -R ani-id-cli
+  ```
+
+- Manual:
+
+  ```sh
+  rm -f ~/.local/bin/ani-id-cli
+  ```
+
+- Termux:
+
+  ```sh
+  rm -f "$PREFIX/bin/ani-id-cli"
+  ```
+
+Hapus riwayat tontonan:
+
+```sh
+rm -rf ~/.local/state/ani-id-cli
+```
+
+</details>
+
+## Dependensi
+
+- `curl`
+- `sed`, `grep`, `awk`
+- `fzf` (atau `rofi`/`dmenu`)
+- `mpv` atau `vlc`
+- `yt-dlp` untuk unduh (fallback `curl`)
+- `termux-am` dan `python` untuk Android
 
 ## Penggunaan
 
@@ -163,24 +280,33 @@ Setelah memutar episode, tersedia menu `next`, `replay`, `previous`,
 | `ANI_ID_MENU` | `fzf` | Program menu |
 | `ANI_ID_CURL` | `curl` | Binary curl |
 
-## Catatan kualitas
+## FAQ
 
-Otakudesu menyediakan mirror 360p/480p/720p. Mirror `odcdn` kadang tetap
-menyajikan file 720p walaupun labelnya 480p; CLI akan memberi peringatan
-bila kualitas yang didapat tidak cocok. Mirror `vidhide` dan `mega` belum
-diresolve karena memakai player pihak ketiga.
+<details>
 
-Sebelum diputar, URL video dicek dulu. Kalau sumbernya mati (misalnya 403),
-CLI mencoba mirror lain dan memilih yang benar-benar bisa diputar.
+- **Bisa ganti bahasa subtitle?** Sumber hanya menyediakan subtitle Indonesia.
+  Toggle subtitle di player (mpv: tekan `v`).
+- **Bisa nonton dub?** Tidak, sumber ini subtitle Indonesia.
+- **Bisa pakai VLC?** Bisa: `--vlc` atau `ANI_ID_PLAYER=vlc`.
+- **Bisa atur resolusi?** Bisa: `-q 720p`, `-q 480p`, `-q 360p`, atau `-q best`.
+- **Cara download?** Pakai `-d`; file masuk ke folder kerja.
+- **Ganti folder download?** Set `ANI_ID_DOWNLOAD_DIR`.
+- **Download banyak episode?** `-d -e 1-12`.
+- **Lanjut dari episode terakhir?** `-c`.
+- **Riwayat disimpan di mana?** `~/.local/state/ani-id-cli/history`.
+- **Kenapa playback di Termux gagal?** Pakai APK mpv/VLC, lihat bagian
+  [Android (Termux)](#tier-1-linux-macos-android).
 
-## Catatan playback
+**Catatan:** semua fitur ada di `ani-id-cli --help`.
 
-Beberapa sumber (terutama `googlevideo`) menolak request tanpa User-Agent
-browser. Karena itu CLI mengirim User-Agent dan Referer yang sama ke `mpv`,
-`vlc`, `yt-dlp`, dan `curl`, serta mematikan hook yt-dlp bawaan `mpv`
-(`--ytdl=no`). Tanpa ini, `mpv` bisa terbuka lalu langsung gagal memutar.
+</details>
 
-## Testing
+## Kontribusi
+
+Pull request terbuka. Untuk bug atau permintaan fitur, buka
+[issue](https://github.com/Zoltraak57/ani-id-cli/issues).
+
+Sebelum mengirim PR, jalankan tes:
 
 ```sh
 sh tests/run.sh
