@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/logo-bubble.svg" alt="ani-id-cli" width="420">
+  <img src="demo/logo-bubble.svg" alt="ani-id-cli" width="420">
 </p>
 
 <p align=center>
