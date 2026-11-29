@@ -9,64 +9,68 @@
 </p>
 
 <p align=center>
+<b>English</b> · <a href="README.id.md">Bahasa Indonesia</a>
+</p>
+
+<p align=center>
 Inspired by <a href="https://github.com/pystardust/ani-cli">ani-cli</a>
 </p>
 
 <h3 align="center">
-CLI shell untuk mencari, streaming, dan mengunduh anime subtitle Indonesia dari <a href="https://otakudesu.blog">Otakudesu</a>.
+A shell CLI to search, stream, and download Indonesian-subtitled anime from <a href="https://otakudesu.blog">Otakudesu</a>.
 </h3>
 
 <h1 align="center">
 Showcase
 </h1>
 
-![Demo ani-id-cli](demo/ani-id-cli.webp)
+![ani-id-cli demo](demo/ani-id-cli.webp)
 
 ## Table of Contents
 
-- [Kalau ada error](#kalau-ada-error)
+- [Something broke](#something-broke)
 - [Install](#install)
   - [Tier 1: Linux, macOS, Android](#tier-1-linux-macos-android)
-  - [Dari source](#dari-source)
+  - [From source](#from-source)
 - [Uninstall](#uninstall)
-- [Dependensi](#dependensi)
-- [Penggunaan](#penggunaan)
+- [Dependencies](#dependencies)
+- [Usage](#usage)
 - [FAQ](#faq)
-- [Kontribusi](#kontribusi)
-- [Lisensi](#lisensi)
+- [Contributing](#contributing)
+- [License](#license)
 - [Disclaimer](#disclaimer)
 
-## Kalau ada error
+## Something broke
 
-Kalau video gagal diputar, coba ulangi perintahnya. CLI sudah mencoba mirror
-lain secara otomatis dan memilih URL yang benar-benar merespons.
+If a video fails to play, run the command again. The CLI already tries other
+mirrors automatically and picks a URL that actually responds.
 
-Untuk melihat URL yang dipilih:
+To see the URL it picked:
 
 ```sh
-ani-id-cli --debug -e 1 "judul anime"
+ani-id-cli --debug -e 1 "anime title"
 ```
 
-Kalau masih bermasalah, pastikan sudah versi terbaru:
+If it still fails, make sure you are on the latest version:
 
 ```sh
 git pull
 ```
 
-Lalu buka [issue](https://github.com/Zoltraak57/ani-id-cli/issues) dengan
-output `--debug` dan nama episode yang gagal.
+Then open an [issue](https://github.com/Zoltraak57/ani-id-cli/issues) with the
+`--debug` output and the name of the failing episode.
 
 ## Install
 
 ### Tier 1: Linux, macOS, Android
 
-*Platform yang didukung dan diuji.*
+*Supported and tested platforms.*
 
 <details><summary><b>Linux</b></summary>
 
 #### Debian / Ubuntu
 
-Unduh `.deb` dari [release terbaru](https://github.com/Zoltraak57/ani-id-cli/releases/latest):
+Download the `.deb` from the [latest release](https://github.com/Zoltraak57/ani-id-cli/releases/latest):
 
 ```sh
 wget https://github.com/Zoltraak57/ani-id-cli/releases/latest/download/ani-id-cli_0.2.0_all.deb
@@ -75,7 +79,7 @@ sudo apt install ./ani-id-cli_0.2.0_all.deb
 
 #### Arch / CachyOS
 
-Build dari resep AUR yang ada di repo:
+Build from the AUR recipe bundled in the repo:
 
 ```sh
 git clone https://github.com/Zoltraak57/ani-id-cli.git
@@ -83,28 +87,28 @@ cd ani-id-cli/packaging/aur
 makepkg -si
 ```
 
-Setelah paket dipublikasikan ke AUR, bisa juga:
+Once the package is published to the AUR, you can also use:
 
 ```sh
 yay -S ani-id-cli
 ```
 
-#### Distro lain
+#### Other distros
 
-Gunakan [instalasi dari source](#dari-source). Pastikan `curl`, `fzf`, dan
-`mpv`/`vlc` tersedia.
+Use the [install from source](#from-source). Make sure `curl`, `fzf`, and
+`mpv`/`vlc` are available.
 
 </details>
 
 <details><summary><b>macOS</b></summary>
 
-Install dependensi dengan Homebrew:
+Install the dependencies with Homebrew:
 
 ```sh
 brew install fzf mpv yt-dlp
 ```
 
-Lalu install CLI dari source:
+Then install the CLI from source:
 
 ```sh
 git clone https://github.com/Zoltraak57/ani-id-cli.git
@@ -114,13 +118,13 @@ cp ani-id-cli ~/.local/bin/ani-id-cli
 chmod +x ~/.local/bin/ani-id-cli
 ```
 
-Pastikan `~/.local/bin` ada di `PATH`.
+Make sure `~/.local/bin` is on your `PATH`.
 
 </details>
 
 <details><summary><b>Android (Termux)</b></summary>
 
-Install Termux, lalu:
+Install Termux, then:
 
 ```sh
 pkg up -y
@@ -128,7 +132,7 @@ pkg install curl fzf python termux-am git
 pip install yt-dlp
 ```
 
-Install CLI:
+Install the CLI:
 
 ```sh
 git clone https://github.com/Zoltraak57/ani-id-cli.git
@@ -136,39 +140,39 @@ cd ani-id-cli
 install -Dm755 ani-id-cli "$PREFIX/bin/ani-id-cli"
 ```
 
-Di Android 14, `termux-am` wajib dipasang supaya perintah `am` bisa membuka
-aplikasi lain.
+On Android 14, `termux-am` is required so the `am` command can launch other
+apps.
 
 #### Player
 
-Pakai APK **mpv** atau **VLC** dari Play Store/F-Droid, bukan paket `mpv` dari
-repo Termux. APK tidak terlihat dari Termux, jadi pengecekan player otomatis
-dilewati dan CLI hanya memberi peringatan.
+Use the **mpv** or **VLC** APK from the Play Store/F-Droid, not the `mpv`
+package from the Termux repo. Termux cannot see APKs, so the automatic player
+check is skipped and the CLI only prints a warning.
 
-Untuk mpv:
+For mpv:
 
-- Jalankan `termux-setup-storage` dan izinkan akses penyimpanan.
-- Buka **MPV → Settings → Advanced → mpv.conf**, lalu tambahkan:
+- Run `termux-setup-storage` and allow storage access.
+- Open **MPV → Settings → Advanced → mpv.conf**, then add:
 
   ```txt
   include="/storage/emulated/0/mpv/mpv.config.mp4"
   ```
 
-- Izinkan akses storage (photos/videos di Android baru) untuk Termux dan mpv.
+- Allow storage access (photos/videos on newer Android) for both Termux and mpv.
 
-CLI menulis referrer dan User-Agent ke file itu sebelum memutar, karena
-mpv-android tidak menerima opsi playback lewat intent.
+The CLI writes the referrer and User-Agent into that file before playing,
+because mpv-android does not accept playback options through an intent.
 
-VLC tidak butuh config tambahan; pilih dengan:
+VLC needs no extra config; select it with:
 
 ```sh
-ani-id-cli --vlc "judul anime"
+ani-id-cli --vlc "anime title"
 ```
 
-#### Catatan
+#### Note
 
-Kalau tetap ingin memakai paket `mpv` dari Termux (bukan APK), playback hanya
-tampil di terminal:
+If you still want to use the `mpv` package from Termux (not the APK), playback
+only shows up in the terminal:
 
 ```sh
 ANI_ID_PLAYER_FLAGS="--vo=tct" ani-id-cli --no-detach "one piece"
@@ -176,10 +180,10 @@ ANI_ID_PLAYER_FLAGS="--vo=tct" ani-id-cli --no-detach "one piece"
 
 </details>
 
-### Dari source
+### From source
 
-Cocok untuk distro lain atau kalau ingin versi terbaru. Install dulu
-[dependensinya](#dependensi).
+Good for other distros or if you want the latest version. Install the
+[dependencies](#dependencies) first.
 
 ```sh
 git clone https://github.com/Zoltraak57/ani-id-cli.git
@@ -189,7 +193,7 @@ cp ani-id-cli ~/.local/bin/ani-id-cli
 chmod +x ~/.local/bin/ani-id-cli
 ```
 
-Pastikan `~/.local/bin` ada di `PATH`.
+Make sure `~/.local/bin` is on your `PATH`.
 
 ## Uninstall
 
@@ -219,7 +223,7 @@ Pastikan `~/.local/bin` ada di `PATH`.
   rm -f "$PREFIX/bin/ani-id-cli"
   ```
 
-Hapus riwayat tontonan:
+Remove the watch history:
 
 ```sh
 rm -rf ~/.local/state/ani-id-cli
@@ -227,16 +231,16 @@ rm -rf ~/.local/state/ani-id-cli
 
 </details>
 
-## Dependensi
+## Dependencies
 
 - `curl`
 - `sed`, `grep`, `awk`
-- `fzf` (atau `rofi`/`dmenu`)
-- `mpv` atau `vlc`
-- `yt-dlp` untuk unduh (fallback `curl`)
-- `termux-am` dan `python` untuk Android
+- `fzf` (or `rofi`/`dmenu`)
+- `mpv` or `vlc`
+- `yt-dlp` for downloads (falls back to `curl`)
+- `termux-am` and `python` on Android
 
-## Penggunaan
+## Usage
 
 ```sh
 ani-id-cli one piece
@@ -246,81 +250,81 @@ ani-id-cli -c
 ani-id-cli --debug -e 1 "ao ashi season 2"
 ```
 
-Tanda kutip di awal/akhir judul otomatis dihapus, jadi `"Horimiya"` dan
-`Horimiya` sama-sama bisa. Query juga di-trim dari spasi berlebih.
+Quotes around the title are stripped automatically, so `"Horimiya"` and
+`Horimiya` both work. Queries are also trimmed of extra whitespace.
 
-### Opsi
+### Options
 
-| Opsi | Keterangan |
+| Option | Description |
 | --- | --- |
-| `-q, --quality <best\|720p\|480p\|360p>` | Kualitas video (default `best`) |
-| `-e, -r, --episode, --range <spec>` | Nomor, rentang (`5-7`), atau daftar (`"5 6"`) episode |
-| `-d, --download` | Unduh, jangan putar |
-| `-c, --continue` | Lanjut dari riwayat |
-| `-S, --select-nth <n>` | Pilih hasil pencarian/riwayat ke-n tanpa menu |
-| `--debug` | Cetak URL video lalu keluar |
-| `--vlc` | Pakai `vlc`, bukan `mpv` |
-| `--no-detach` | Player tetap di foreground |
-| `-h, --help` | Bantuan |
-| `-V, --version` | Versi |
+| `-q, --quality <best\|720p\|480p\|360p>` | Video quality (default `best`) |
+| `-e, -r, --episode, --range <spec>` | Episode number, range (`5-7`), or list (`"5 6"`) |
+| `-d, --download` | Download instead of play |
+| `-c, --continue` | Continue from history |
+| `-S, --select-nth <n>` | Pick the n-th search/history result without the menu |
+| `--debug` | Print the video URL and exit |
+| `--vlc` | Use `vlc` instead of `mpv` |
+| `--no-detach` | Keep the player in the foreground |
+| `-h, --help` | Help |
+| `-V, --version` | Version |
 
-Setelah memutar episode, tersedia menu `next`, `replay`, `previous`,
-`select`, `change_quality`, dan `quit`.
+After an episode plays, the menu offers `next`, `replay`, `previous`,
+`select`, `change_quality`, and `quit`.
 
 ### Environment
 
-| Variabel | Default | Keterangan |
+| Variable | Default | Description |
 | --- | --- | --- |
-| `ANI_ID_BASE` | `https://otakudesu.blog` | Domain sumber |
-| `ANI_ID_PLAYER` | `mpv` lalu `vlc` | Player |
-| `ANI_ID_PLAYER_FLAGS` | kosong | Argumen tambahan untuk player |
-| `ANI_ID_QUALITY` | `best` | Kualitas default |
-| `ANI_ID_DOWNLOAD_DIR` | `.` | Folder unduhan |
-| `ANI_ID_HIST_DIR` | `~/.local/state/ani-id-cli` | Folder riwayat |
-| `ANI_ID_MENU` | `fzf` | Program menu |
-| `ANI_ID_CURL` | `curl` | Binary curl |
+| `ANI_ID_BASE` | `https://otakudesu.blog` | Source domain |
+| `ANI_ID_PLAYER` | `mpv` then `vlc` | Player |
+| `ANI_ID_PLAYER_FLAGS` | empty | Extra player arguments |
+| `ANI_ID_QUALITY` | `best` | Default quality |
+| `ANI_ID_DOWNLOAD_DIR` | `.` | Download folder |
+| `ANI_ID_HIST_DIR` | `~/.local/state/ani-id-cli` | History folder |
+| `ANI_ID_MENU` | `fzf` | Menu program |
+| `ANI_ID_CURL` | `curl` | curl binary |
 
 ## FAQ
 
 <details>
 
-- **Bisa ganti bahasa subtitle?** Sumber hanya menyediakan subtitle Indonesia.
-  Toggle subtitle di player (mpv: tekan `v`).
-- **Bisa nonton dub?** Tidak, sumber ini subtitle Indonesia.
-- **Bisa pakai VLC?** Bisa: `--vlc` atau `ANI_ID_PLAYER=vlc`.
-- **Bisa atur resolusi?** Bisa: `-q 720p`, `-q 480p`, `-q 360p`, atau `-q best`.
-- **Cara download?** Pakai `-d`; file masuk ke folder kerja.
-- **Ganti folder download?** Set `ANI_ID_DOWNLOAD_DIR`.
-- **Download banyak episode?** `-d -e 1-12`.
-- **Lanjut dari episode terakhir?** `-c`.
-- **Riwayat disimpan di mana?** `~/.local/state/ani-id-cli/history`.
-- **Kenapa playback di Termux gagal?** Pakai APK mpv/VLC, lihat bagian
-  [Android (Termux)](#tier-1-linux-macos-android).
+- **Can I change the subtitle language?** The source only provides Indonesian
+  subtitles. Toggle subtitles in the player (mpv: press `v`).
+- **Is there a dub?** No, this source is Indonesian-subtitled only.
+- **Can I use VLC?** Yes: `--vlc` or `ANI_ID_PLAYER=vlc`.
+- **Can I set the resolution?** Yes: `-q 720p`, `-q 480p`, `-q 360p`, or `-q best`.
+- **How do I download?** Use `-d`; files land in the working directory.
+- **Change the download folder?** Set `ANI_ID_DOWNLOAD_DIR`.
+- **Download many episodes?** `-d -e 1-12`.
+- **Resume from the last episode?** `-c`.
+- **Where is the history stored?** `~/.local/state/ani-id-cli/history`.
+- **Why does playback fail on Termux?** Use the mpv/VLC APK, see the
+  [Android (Termux)](#tier-1-linux-macos-android) section.
 
-**Catatan:** semua fitur ada di `ani-id-cli --help`.
+**Note:** every feature is listed in `ani-id-cli --help`.
 
 </details>
 
-## Kontribusi
+## Contributing
 
-Pull request terbuka. Untuk bug atau permintaan fitur, buka
+Pull requests are welcome. For bugs or feature requests, open an
 [issue](https://github.com/Zoltraak57/ani-id-cli/issues).
 
-Sebelum mengirim PR, jalankan tes:
+Before sending a PR, run the tests:
 
 ```sh
 sh tests/run.sh
 ```
 
-Tes tidak menyentuh jaringan; semua parser diuji dengan fixture HTML di
-`tests/fixtures`.
+The tests never touch the network; every parser is tested against HTML
+fixtures in `tests/fixtures`.
 
-## Lisensi
+## License
 
-MIT. Lihat [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
 
 ## Disclaimer
 
-Proyek ini hanya alat bantu klien. Tidak ada video yang di-host di sini.
-Seluruh konten berasal dari otakudesu.blog dan pihak ketiga; gunakan dengan
-bijak dan patuhi hukum yang berlaku di wilayah Anda.
+This project is only a client tool. No video is hosted here. All content comes
+from otakudesu.blog and third parties; use it responsibly and follow the laws
+that apply in your region.
