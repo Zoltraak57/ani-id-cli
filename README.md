@@ -24,7 +24,8 @@ A shell CLI to search, stream, and download Indonesian-subtitled anime from <a h
 Showcase
 </h1>
 
-![ani-id-cli demo](demo/ani-id-cli.webm)
+![ani-id-cli demo]([ani-cli-id.webm](https://github.com/user-attachments/assets/e37dab73-1b53-487f-86a0-f3a577462eb5)
+)
 
 ## Table of Contents
 
