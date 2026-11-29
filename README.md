@@ -8,12 +8,6 @@
 <br>
 </p>
 
-
-  <img src="![Uploading logo-bubble.svg…]()
-"<img width="760" height="256" alt="logo-bubble" src="https://github.com/user-attachments/assets/37b3ea0b-a216-4791-b958-c8720a5cd3e4" />
-" alt="ani-id-cli" width="420">
-</p>
-
 <p align=center>
 <b>English</b> · <a href="README.id.md">Bahasa Indonesia</a>
 </p>
