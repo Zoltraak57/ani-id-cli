@@ -24,7 +24,7 @@ CLI shell untuk mencari, streaming, dan mengunduh anime subtitle Indonesia dari 
 Showcase
 </h1>
 
-![Demo ani-id-cli](demo/ani-id-cli.webp)
+[ani-cli-demo.webm](https://github.com/user-attachments/assets/d28ca585-79f2-422d-bfeb-62c1dbff4a96)
 
 ## Table of Contents
 
