@@ -35,6 +35,7 @@ Showcase
 - [Uninstall](#uninstall)
 - [Dependensi](#dependensi)
 - [Penggunaan](#penggunaan)
+- [v2: nimegami.id](#v2-nimegamiid)
 - [FAQ](#faq)
 - [Kontribusi](#kontribusi)
 - [Lisensi](#lisensi)
@@ -283,6 +284,36 @@ Setelah memutar episode, tersedia menu `next`, `replay`, `previous`,
 | `ANI_ID_HIST_DIR` | `~/.local/state/ani-id-cli` | Folder riwayat |
 | `ANI_ID_MENU` | `fzf` | Program menu |
 | `ANI_ID_CURL` | `curl` | Binary curl |
+
+## v2: nimegami.id
+
+`ani-id-cli-v2` adalah sumber kedua, mengambil data dari
+[nimegami.id](https://nimegami.id). Alur dan opsinya sama, tapi tampilannya
+monokrom: hanya putih dan tebal, tanpa warna. Kedua script ada di repo ini dan
+bisa dipasang berdampingan.
+
+```sh
+ani-id-cli-v2 one piece
+ani-id-cli-v2 -q 720p -e 5-7 "ao ashi season 2"
+ani-id-cli-v2 -d -e 1 "kimi no na wa"
+ani-id-cli-v2 -c
+ani-id-cli-v2 --debug -e 1 "boruto"
+```
+
+Pasang di samping v1:
+
+```sh
+cp ani-id-cli-v2 ~/.local/bin/ani-id-cli-v2
+chmod +x ~/.local/bin/ani-id-cli-v2
+```
+
+Kualitasnya `best`, `1080p`, `720p`, `480p`, `360p`, dan `Original` (label dari
+nimegami sendiri). `best` memilih yang tertinggi; player milik nimegami
+diutamakan dibanding mirror eksternal.
+
+`ani-id-cli-v2` membaca daftar episode dari payload Next.js nimegami dan URL
+stream dari halaman player, jadi tidak butuh browser atau JavaScript. Riwayat
+disimpan terpisah di `~/.local/state/ani-id-cli-v2/history`.
 
 ## FAQ
 

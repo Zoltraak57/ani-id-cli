@@ -39,6 +39,7 @@ Showcase
 - [Uninstall](#uninstall)
 - [Dependencies](#dependencies)
 - [Usage](#usage)
+- [v2: nimegami.id](#v2-nimegamiid)
 - [FAQ](#faq)
 - [Contributing](#contributing)
 - [License](#license)
@@ -287,6 +288,36 @@ After an episode plays, the menu offers `next`, `replay`, `previous`,
 | `ANI_ID_HIST_DIR` | `~/.local/state/ani-id-cli` | History folder |
 | `ANI_ID_MENU` | `fzf` | Menu program |
 | `ANI_ID_CURL` | `curl` | curl binary |
+
+## v2: nimegami.id
+
+`ani-id-cli-v2` is the second source, scraping
+[nimegami.id](https://nimegami.id). Same flow and the same flags, but a
+monochrome UI: white and bold only, no colours. Both scripts live in this
+repo and can be installed side by side.
+
+```sh
+ani-id-cli-v2 one piece
+ani-id-cli-v2 -q 720p -e 5-7 "ao ashi season 2"
+ani-id-cli-v2 -d -e 1 "kimi no na wa"
+ani-id-cli-v2 -c
+ani-id-cli-v2 --debug -e 1 "boruto"
+```
+
+Install it next to v1:
+
+```sh
+cp ani-id-cli-v2 ~/.local/bin/ani-id-cli-v2
+chmod +x ~/.local/bin/ani-id-cli-v2
+```
+
+Qualities are `best`, `1080p`, `720p`, `480p`, `360p`, and `Original`
+(nimegami's own label). `best` picks the highest available; nimegami's own
+player is preferred over external mirrors.
+
+`ani-id-cli-v2` reads the episode list from nimegami's Next.js payload and the
+stream URL from the player page, so no browser or JavaScript is needed. History
+is kept separately in `~/.local/state/ani-id-cli-v2/history`.
 
 ## FAQ
 
