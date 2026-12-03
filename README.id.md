@@ -33,6 +33,7 @@ Showcase
   - [Tier 1: Linux, macOS, Android](#tier-1-linux-macos-android)
   - [Dari source](#dari-source)
 - [Uninstall](#uninstall)
+- [Update](#update)
 - [Dependensi](#dependensi)
 - [Penggunaan](#penggunaan)
 - [v2: nimegami.id](#v2-nimegamiid)
@@ -232,6 +233,25 @@ rm -rf ~/.local/state/ani-id-cli
 
 </details>
 
+## Update
+
+```sh
+ani-id-cli -U
+```
+
+`-U` mengunduh skrip terbaru dari branch `main`, membandingkan
+`version_number` dengan salinan yang sedang dipakai, lalu mengganti file hanya
+kalau versi remote lebih baru. Hasil unduhan diperiksa shebang, header
+`ani-id-cli`, dan sintaks `sh -n` sebelum dipasang.
+
+Flag yang sama memperbarui v2 dari filenya sendiri:
+
+```sh
+ani-id-cli-v2 -U
+```
+
+Set `ANI_ID_UPDATE_URL` untuk menunjuk salinan lain (dipakai oleh tes).
+
 ## Dependensi
 
 - `curl`
@@ -266,6 +286,7 @@ Tanda kutip di awal/akhir judul otomatis dihapus, jadi `"Horimiya"` dan
 | `--debug` | Cetak URL video lalu keluar |
 | `--vlc` | Pakai `vlc`, bukan `mpv` |
 | `--no-detach` | Player tetap di foreground |
+| `-U, --update` | Perbarui ke versi terbaru |
 | `-h, --help` | Bantuan |
 | `-V, --version` | Versi |
 
@@ -284,6 +305,7 @@ Setelah memutar episode, tersedia menu `next`, `replay`, `previous`,
 | `ANI_ID_HIST_DIR` | `~/.local/state/ani-id-cli` | Folder riwayat |
 | `ANI_ID_MENU` | `fzf` | Program menu |
 | `ANI_ID_CURL` | `curl` | Binary curl |
+| `ANI_ID_UPDATE_URL` | GitHub raw `main` | URL skrip untuk `-U` |
 
 ## v2: nimegami.id
 

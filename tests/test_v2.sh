@@ -40,3 +40,31 @@ assert_eq "3" "$(next_after 3 "$_eps_list")" "v2 next_after stays on the last ep
 assert_eq "1" "$(next_after 99 "$_eps_list")" "v2 next_after falls back to the first episode"
 assert_eq "2" "$(expand_range 2 "$(printf '1\n2\n3')")" "v2 expand_range accepts a single episode"
 assert_eq "$(printf '2\n3')" "$(expand_range 2-3 "$(printf '1\n2\n3')")" "v2 expand_range accepts a range"
+
+# v2 self-update
+assert_eq "0" "$(version_gt 2.1.0 2.0.9; echo $?)" \
+    "v2 version_gt accepts a newer patch version"
+assert_eq "1" "$(version_gt 2.1.0 2.1.0; echo $?)" \
+    "v2 version_gt rejects an equal version"
+
+_tmp_v2_update="$(mktemp -d 2>/dev/null || mktemp -d -t ani-id-v2-update)"
+_copy_v2="$_tmp_v2_update/ani-id-cli-v2"
+_remote_v2="$_tmp_v2_update/remote.sh"
+
+cp ../ani-id-cli-v2 "$_copy_v2"
+chmod 755 "$_copy_v2"
+printf '#!/bin/sh\n# ani-id-cli-v2 - test release\nversion_number="9.9.9"\n# nimegami\n:\n' >"$_remote_v2"
+
+update_url="file://$_remote_v2"
+_out_v2="$(self_update "$_copy_v2" 2>&1)"
+assert_contains "Updated ani-id-cli-v2: $version_number -> 9.9.9" "$_out_v2" \
+    "v2 self_update installs a newer release"
+assert_eq "9.9.9" "$(sed -n 's/^version_number="\([^"]*\)".*/\1/p' "$_copy_v2")" \
+    "v2 self_update replaces the script"
+
+# A file that is not v2 is rejected even if it is a valid shell script.
+printf '#!/bin/sh\n# ani-id-cli - not v2\nversion_number="9.9.9"\n# otakudesu\n:\n' >"$_remote_v2"
+assert_eq "1" "$( (self_update "$_copy_v2") >/dev/null 2>&1; echo $?)" \
+    "v2 self_update rejects the wrong script"
+
+rm -rf "$_tmp_v2_update"

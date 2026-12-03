@@ -37,6 +37,7 @@ Showcase
   - [Tier 1: Linux, macOS, Android](#tier-1-linux-macos-android)
   - [From source](#from-source)
 - [Uninstall](#uninstall)
+- [Update](#update)
 - [Dependencies](#dependencies)
 - [Usage](#usage)
 - [v2: nimegami.id](#v2-nimegamiid)
@@ -236,6 +237,25 @@ rm -rf ~/.local/state/ani-id-cli
 
 </details>
 
+## Update
+
+```sh
+ani-id-cli -U
+```
+
+`-U` downloads the newest script from the `main` branch, compares its
+`version_number` with the running copy, and replaces the file only when the
+remote version is newer. The download is checked for a valid shebang, the
+`ani-id-cli` header, and `sh -n` syntax before it is installed.
+
+The same flag updates v2 from its own file:
+
+```sh
+ani-id-cli-v2 -U
+```
+
+Set `ANI_ID_UPDATE_URL` to point at another copy (used by the tests).
+
 ## Dependencies
 
 - `curl`
@@ -270,6 +290,7 @@ Quotes around the title are stripped automatically, so `"Horimiya"` and
 | `--debug` | Print the video URL and exit |
 | `--vlc` | Use `vlc` instead of `mpv` |
 | `--no-detach` | Keep the player in the foreground |
+| `-U, --update` | Update to the newest version |
 | `-h, --help` | Help |
 | `-V, --version` | Version |
 
@@ -288,6 +309,7 @@ After an episode plays, the menu offers `next`, `replay`, `previous`,
 | `ANI_ID_HIST_DIR` | `~/.local/state/ani-id-cli` | History folder |
 | `ANI_ID_MENU` | `fzf` | Menu program |
 | `ANI_ID_CURL` | `curl` | curl binary |
+| `ANI_ID_UPDATE_URL` | GitHub raw `main` | Script URL used by `-U` |
 
 ## v2: nimegami.id
 
