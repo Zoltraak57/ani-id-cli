@@ -41,6 +41,7 @@ Showcase
 - [Dependencies](#dependencies)
 - [Usage](#usage)
 - [v2: nimegami.id](#v2-nimegamiid)
+- [v3: anime-indo.lol](#v3-anime-indolol)
 - [FAQ](#faq)
 - [Contributing](#contributing)
 - [License](#license)
@@ -233,6 +234,7 @@ Remove the watch history:
 
 ```sh
 rm -rf ~/.local/state/ani-id-cli
+rm -rf ~/.local/state/ani-id-cli-v2 ~/.local/state/ani-id-cli-v3
 ```
 
 </details>
@@ -248,10 +250,11 @@ ani-id-cli -U
 remote version is newer. The download is checked for a valid shebang, the
 `ani-id-cli` header, and `sh -n` syntax before it is installed.
 
-The same flag updates v2 from its own file:
+The same flag updates v2 and v3 from their own files:
 
 ```sh
 ani-id-cli-v2 -U
+ani-id-cli-v3 -U
 ```
 
 Set `ANI_ID_UPDATE_URL` to point at another copy (used by the tests).
@@ -263,6 +266,7 @@ Set `ANI_ID_UPDATE_URL` to point at another copy (used by the tests).
 - `fzf` (or `rofi`/`dmenu`)
 - `mpv` or `vlc`
 - `yt-dlp` for downloads (falls back to `curl`)
+- `ffmpeg` for HLS downloads when `yt-dlp` is missing
 - `termux-am` and `python` on Android
 
 ## Usage
@@ -341,6 +345,39 @@ player is preferred over external mirrors.
 stream URL from the player page, so no browser or JavaScript is needed. History
 is kept separately in `~/.local/state/ani-id-cli-v2/history`.
 
+## v3: anime-indo.lol
+
+`ani-id-cli-v3` is the third source, scraping
+[anime-indo.lol](https://anime-indo.lol). Same flow and the same flags. The
+site is plain HTML, so both search and episode lists work without a browser.
+
+```sh
+ani-id-cli-v3 one piece
+ani-id-cli-v3 -q 720p -e 5-7 "one piece"
+ani-id-cli-v3 -d -e 1 naruto
+ani-id-cli-v3 -c
+ani-id-cli-v3 --debug -e 1 naruto
+```
+
+Install it next to v1 and v2:
+
+```sh
+cp ani-id-cli-v3 ~/.local/bin/ani-id-cli-v3
+chmod +x ~/.local/bin/ani-id-cli-v3
+```
+
+Qualities are `best`, `1080p`, `720p`, `480p`, and `360p`. The site serves
+HLS playlists with 480p/720p/1080p variants; `best` leaves the master playlist
+to the player, and a fixed quality picks that variant when it exists. The
+`cepat` mirror is tried first, then the Google-hosted mp4, then gdplayer.
+
+`-e` accepts the numbers shown on the anime page, including specials such as
+`1004.5`. History is kept separately in
+`~/.local/state/ani-id-cli-v3/history`.
+
+For downloads, `yt-dlp` is preferred. Without it, `ffmpeg` copies the HLS
+stream; a missing `ffmpeg` is reported with an install hint.
+
 ## FAQ
 
 <details>
@@ -383,5 +420,5 @@ MIT. See [LICENSE](LICENSE).
 ## Disclaimer
 
 This project is only a client tool. No video is hosted here. All content comes
-from otakudesu.blog and third parties; use it responsibly and follow the laws
-that apply in your region.
+from otakudesu.blog, nimegami.id, anime-indo.lol, and third parties; use it
+responsibly and follow the laws that apply in your region.

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><title>Blogger Video Player - APICodes</title></head>
+<body>
+<div id="apicodes-player"></div>
+<script type="text/javascript">
+    var player=jwplayer("apicodes-player");
+    player.setup(
+        {
+        sources:[
+            {
+            "file":"https://hls.xtwap.top/video/data2/abc/def/index.m3u8",
+            "type":"hls",
+            "label":"AUTO"
+            }
+        ],aspectratio:"16:9",autostart:false
+    } );
+</script>
+</body>
+</html>

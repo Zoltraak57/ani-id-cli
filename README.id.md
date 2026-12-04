@@ -37,6 +37,7 @@ Showcase
 - [Dependensi](#dependensi)
 - [Penggunaan](#penggunaan)
 - [v2: nimegami.id](#v2-nimegamiid)
+- [v3: anime-indo.lol](#v3-anime-indolol)
 - [FAQ](#faq)
 - [Kontribusi](#kontribusi)
 - [Lisensi](#lisensi)
@@ -229,6 +230,7 @@ Hapus riwayat tontonan:
 
 ```sh
 rm -rf ~/.local/state/ani-id-cli
+rm -rf ~/.local/state/ani-id-cli-v2 ~/.local/state/ani-id-cli-v3
 ```
 
 </details>
@@ -244,10 +246,11 @@ ani-id-cli -U
 kalau versi remote lebih baru. Hasil unduhan diperiksa shebang, header
 `ani-id-cli`, dan sintaks `sh -n` sebelum dipasang.
 
-Flag yang sama memperbarui v2 dari filenya sendiri:
+Flag yang sama memperbarui v2 dan v3 dari filenya sendiri:
 
 ```sh
 ani-id-cli-v2 -U
+ani-id-cli-v3 -U
 ```
 
 Set `ANI_ID_UPDATE_URL` untuk menunjuk salinan lain (dipakai oleh tes).
@@ -259,6 +262,7 @@ Set `ANI_ID_UPDATE_URL` untuk menunjuk salinan lain (dipakai oleh tes).
 - `fzf` (atau `rofi`/`dmenu`)
 - `mpv` atau `vlc`
 - `yt-dlp` untuk unduh (fallback `curl`)
+- `ffmpeg` untuk unduh HLS kalau `yt-dlp` tidak ada
 - `termux-am` dan `python` untuk Android
 
 ## Penggunaan
@@ -337,6 +341,39 @@ diutamakan dibanding mirror eksternal.
 stream dari halaman player, jadi tidak butuh browser atau JavaScript. Riwayat
 disimpan terpisah di `~/.local/state/ani-id-cli-v2/history`.
 
+## v3: anime-indo.lol
+
+`ani-id-cli-v3` adalah sumber ketiga, mengambil data dari
+[anime-indo.lol](https://anime-indo.lol). Alur dan opsinya sama. Situsnya HTML
+biasa, jadi pencarian dan daftar episode jalan tanpa browser.
+
+```sh
+ani-id-cli-v3 one piece
+ani-id-cli-v3 -q 720p -e 5-7 "one piece"
+ani-id-cli-v3 -d -e 1 naruto
+ani-id-cli-v3 -c
+ani-id-cli-v3 --debug -e 1 naruto
+```
+
+Pasang di samping v1 dan v2:
+
+```sh
+cp ani-id-cli-v3 ~/.local/bin/ani-id-cli-v3
+chmod +x ~/.local/bin/ani-id-cli-v3
+```
+
+Kualitasnya `best`, `1080p`, `720p`, `480p`, dan `360p`. Situs menyediakan
+playlist HLS dengan varian 480p/720p/1080p; `best` menyerahkan master playlist
+ke player, sedangkan kualitas tetap memilih varian itu kalau ada. Mirror
+`cepat` dicoba dulu, lalu mp4 dari Google, lalu gdplayer.
+
+`-e` menerima nomor yang tampil di halaman anime, termasuk special seperti
+`1004.5`. Riwayat disimpan terpisah di
+`~/.local/state/ani-id-cli-v3/history`.
+
+Untuk unduh, `yt-dlp` diutamakan. Kalau tidak ada, `ffmpeg` menyalin stream
+HLS; kalau `ffmpeg` juga tidak ada, CLI memberi petunjuk instalasi.
+
 ## FAQ
 
 <details>
@@ -379,5 +416,6 @@ MIT. Lihat [LICENSE](LICENSE).
 ## Disclaimer
 
 Proyek ini hanya alat bantu klien. Tidak ada video yang di-host di sini.
-Seluruh konten berasal dari otakudesu.blog dan pihak ketiga; gunakan dengan
-bijak dan patuhi hukum yang berlaku di wilayah Anda.
+Seluruh konten berasal dari otakudesu.blog, nimegami.id, anime-indo.lol, dan
+pihak ketiga; gunakan dengan bijak dan patuhi hukum yang berlaku di wilayah
+Anda.
