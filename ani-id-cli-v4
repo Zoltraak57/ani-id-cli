@@ -1,0 +1,848 @@
+#!/bin/sh
+# ani-id-cli-v4 — search, stream, and download anime from mirainime.com
+# POSIX sh; see README.md for dependencies and usage.
+
+version_number="4.0.0"
+update_url="${ANI_ID_UPDATE_URL:-https://raw.githubusercontent.com/Zoltraak57/ani-id-cli/main/ani-id-cli-v4}"
+
+base_url="${ANI_ID_BASE:-https://mirainime.com}"
+base_url="${base_url%/}"
+user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+referer="${base_url%/}/"
+
+hist_dir="${ANI_ID_HIST_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/ani-id-cli-v4}"
+histfile="$hist_dir/history"
+
+curl_exe="${ANI_ID_CURL:-curl}"
+download_dir="${ANI_ID_DOWNLOAD_DIR:-.}"
+quality="${ANI_ID_QUALITY:-best}"
+menu_program="${ANI_ID_MENU:-fzf}"
+player_function="${ANI_ID_PLAYER:-}"
+player_extra_flags="${ANI_ID_PLAYER_FLAGS:-}"
+no_detach=0
+source="search"
+index=""
+ep_no=""
+query=""
+anime_url=""
+anime_title=""
+_episode_maps=""
+_ep_list=""
+update_now=0
+
+die() {
+    printf '%s\n' "$*" >&2
+    exit 1
+}
+
+info() {
+    printf '%s\n' "$*" >&2
+}
+
+warn() {
+    printf '%s\n' "$*" >&2
+}
+
+# SCRAPING
+
+# JSON strings store slashes and quotes escaped; undo that before printing.
+json_unescape() {
+    sed -e 's|\\/|/|g' -e 's|\\"|"|g' -e 's|\\\\|\\|g'
+}
+
+# search results: /anime/<slug><TAB>title
+# /search/live returns a flat JSON array. Split it on "},{" and pull the url
+# and title fields of every record.
+parse_search() {
+    tr -d '\r' |
+        tr '\n' ' ' |
+        sed 's/},{/}\
+{/g' |
+        while IFS= read -r _rec || [ -n "$_rec" ]; do
+            [ -z "$_rec" ] && continue
+            _u="$(printf '%s' "$_rec" | sed -nE 's/.*"url":"([^"]*)".*/\1/p' | head -n 1 | json_unescape)"
+            _t="$(printf '%s' "$_rec" | sed -nE 's/.*"title":"(([^"\\]|\\.)*)".*/\1/p' | head -n 1 | json_unescape)"
+            case "$_u" in
+                *"/anime/"*) ;;
+                *) continue ;;
+            esac
+            _u="${_u#"$base_url"}"
+            printf '%s\t%s\n' "$_u" "$_t"
+        done |
+        awk -F '\t' 'NF >= 2 && !seen[$1]++'
+}
+
+# episode list: episode<TAB>path, ascending.
+# Links come from the anime page and from the paginated JSON endpoint
+# /anime/<slug>/episodes?page=N. Only links for $1 (the current slug) are
+# kept, so recommendations on the page are ignored.
+parse_episodes() {
+    _slug="$1"
+    tr -d '\r' |
+        sed 's|\\/|/|g' |
+        grep -oE '/anime/[^/"]+/episode/[0-9]+' |
+        awk -F '/' -v s="$_slug" '$3 == s { print ($5 + 0) "\t" $0 }' |
+        awk -F '\t' '!seen[$1]++' |
+        sort -n
+}
+
+# /embed/<slug>/<n> carries the protected JSON endpoint and its token.
+parse_json_url() {
+    sed -nE 's/.*jsonUrl: "([^"]+)".*/\1/p' | head -n 1 | json_unescape
+}
+
+parse_stream_token() {
+    sed -nE 's/.*streamToken: "([^"]+)".*/\1/p' | head -n 1
+}
+
+# stream JSON: the HLS playlist and the per-resolution mp4 mirrors.
+parse_hls_url() {
+    sed -nE 's/.*"hls_url":"([^"]*)".*/\1/p' | head -n 1 | json_unescape
+}
+
+parse_gdrive_sources() {
+    tr -d '\r' |
+        tr '\n' ' ' |
+        sed 's/},{"resolution":"/}\
+{"resolution":"/g' |
+        while IFS= read -r _src || [ -n "$_src" ]; do
+            _h="$(printf '%s' "$_src" | sed -nE 's/.*"resolution":"([0-9]+)p".*/\1/p' | head -n 1)"
+            [ -z "$_h" ] && continue
+            printf '%s' "$_src" |
+                grep -oE '"url":"[^"]+"' |
+                sed -E 's/^"url":"//; s/"$//' |
+                json_unescape |
+                while IFS= read -r _u; do
+                    [ -n "$_u" ] && printf '%s\t%s\n' "$_h" "$_u"
+                done
+        done
+}
+
+# Choose the closest resolution: exact, then the nearest lower, then highest.
+gdrive_height() {
+    awk -F '\t' -v h="$1" '
+        { hh = $1 + 0
+          if (hh == h && exact == "") exact = hh
+          if (hh <= h && hh > low) low = hh
+          if (hh > high) high = hh }
+        END { if (exact != "") print exact; else if (low != "") print low; else print high }
+    '
+}
+
+gdrive_urls_at() {
+    awk -F '\t' -v h="$1" '$1 + 0 == h { print $2 }'
+}
+
+# HISTORY
+
+expand_range() {
+    _spec="$1"
+    _list="$2"
+    case "$_spec" in
+        -1) printf '%s\n' "$_list" | tail -n 1; return 0 ;;
+        0) printf '%s\n' "$_list" | head -n 1; return 0 ;;
+    esac
+    case "$_spec" in
+        *-*)
+            _start="${_spec%%-*}"
+            _end="${_spec#*-}"
+            [ -z "$_start" ] && _start="$(printf '%s\n' "$_list" | head -n 1)"
+            [ -z "$_end" ] && _end="$(printf '%s\n' "$_list" | tail -n 1)"
+            printf '%s\n' "$_list" | sed -n "/^${_start}\$/,/^${_end}\$/p"
+            ;;
+        *[!0-9.]*)
+            for _n in $_spec; do
+                printf '%s\n' "$_n"
+            done
+            ;;
+        *) printf '%s\n' "$_spec" ;;
+    esac
+}
+
+history_get() {
+    [ -f "$histfile" ] || return 0
+    awk -F '\t' -v u="$1" '$1 == u { ep = $3 } END { if (ep != "") print ep }' "$histfile"
+}
+
+# next episode after $1 in list $2; stay on $1 if it is the last,
+# fall back to the first episode if $1 is no longer in the list.
+next_after() {
+    _next="$(printf '%s\n' "$2" | sed -n "/^${1}\$/{n;p;}")"
+    if [ -n "$_next" ]; then
+        printf '%s\n' "$_next"
+    elif printf '%s\n' "$2" | grep -qx "$1"; then
+        printf '%s\n' "$1"
+    else
+        printf '%s\n' "$2" | head -n 1
+    fi
+}
+
+history_set() {
+    mkdir -p "$hist_dir" || return 1
+    [ -f "$histfile" ] || : >"$histfile"
+    _new="${histfile}.new"
+    awk -F '\t' -v OFS='\t' -v u="$1" -v t="$2" -v e="$3" '
+        $1 == u { print u, t, e; found = 1; next }
+        { print }
+        END { if (!found) print u, t, e }
+    ' "$histfile" >"$_new" && mv "$_new" "$histfile"
+}
+
+dep_ch() {
+    command -v "$1" >/dev/null 2>&1 || die "Program $1 not found. Please install it."
+}
+
+dep_ch_failover() {
+    _rest="$1"
+    while [ -n "$_rest" ]; do
+        _prog="${_rest%%,*}"
+        if command -v "$_prog" >/dev/null 2>&1; then
+            printf '%s' "$_prog"
+            return 0
+        fi
+        [ "$_rest" = "$_prog" ] && break
+        _rest="${_rest#*,}"
+    done
+    return 1
+}
+
+# ANDROID / TERMUX
+
+is_android() {
+    case "${TERMUX_VERSION:-}" in ?*) return 0 ;; esac
+    case "${PREFIX:-}" in *com.termux*) return 0 ;; esac
+    case "$(uname -a 2>/dev/null)" in *ndroid* | *NDROID*) return 0 ;; esac
+    return 1
+}
+
+android_player_for() {
+    case "$1" in
+        "" | mpv | android_mpv) printf 'android_mpv' ;;
+        vlc | android_vlc) printf 'android_vlc' ;;
+        *) printf '%s' "$1" ;;
+    esac
+}
+
+# mpv-android takes no playback options from the intent, so the referrer and
+# user agent go into a file the user includes from mpv.conf.
+android_mpv_config_write() {
+    _conf_dir="${1:-${ANI_ID_MPV_CONFIG_DIR:-/storage/emulated/0/mpv}}"
+    mkdir -p "$_conf_dir" 2>/dev/null || return 1
+    printf 'referrer=%s\nuser-agent=%s\n' "$referer" "$user_agent" >"$_conf_dir/mpv.config.mp4"
+}
+
+android_mpv_play() {
+    android_mpv_config_write ||
+        warn "Cannot write ${ANI_ID_MPV_CONFIG_DIR:-/storage/emulated/0/mpv}/mpv.config.mp4; run termux-setup-storage"
+    # shellcheck disable=SC2086
+    nohup am start --user 0 -a android.intent.action.VIEW -d "$_video" \
+        -n is.xyz.mpv/.MPVActivity -e "title" "$anime_title Episode $ep_no" \
+        $player_extra_flags >/dev/null 2>&1 &
+}
+
+android_vlc_play() {
+    # shellcheck disable=SC2086
+    nohup am start --user 0 -a android.intent.action.VIEW -d "$_video" \
+        -n org.videolan.vlc/org.videolan.vlc.gui.video.VideoPlayerActivity \
+        -e "title" "$anime_title Episode $ep_no" $player_extra_flags >/dev/null 2>&1 &
+}
+
+android_cleanup() {
+    case "$player_function" in
+        android_mpv) : >"${ANI_ID_MPV_CONFIG_DIR:-/storage/emulated/0/mpv}/mpv.config.mp4" 2>/dev/null ;;
+    esac
+}
+
+sanitize_filename() {
+    printf '%s' "$1" | tr '<>:"/\\|?*' '_' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//'
+}
+
+normalize_query() {
+    printf '%s' "$1" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' \
+        -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'$/\1/"
+}
+
+# NETWORK
+
+fetch() {
+    _url="$1"
+    _ref="${2:-$referer}"
+    "$curl_exe" -fsSL --max-time 20 -A "$user_agent" -e "$_ref" "$_url" || return 1
+}
+
+fetch_json() {
+    "$curl_exe" -fsSL --max-time 20 -A "$user_agent" -e "$referer" \
+        -H 'Accept: application/json' -H 'X-Requested-With: XMLHttpRequest' "$1" || return 1
+}
+
+# Confirm a resolved URL really responds before handing it to the player.
+video_ok() {
+    _code="$("$curl_exe" -sIL --max-time 20 -A "$user_agent" -e "$referer" \
+        -o /dev/null -w '%{http_code}' "$1" 2>/dev/null)"
+    case "$_code" in
+        200|206) return 0 ;;
+    esac
+    _code="$("$curl_exe" -sL --max-time 20 -A "$user_agent" -e "$referer" \
+        -r 0-0 -o /dev/null -w '%{http_code}' "$1" 2>/dev/null)"
+    case "$_code" in
+        200|206) return 0 ;;
+    esac
+    return 1
+}
+
+search() {
+    "$curl_exe" -fsSL --max-time 20 -A "$user_agent" -e "$referer" \
+        -G "$base_url/search/live" --data-urlencode "q=$1" || return 1
+}
+
+# UI
+
+# Monochrome by design: bold for the label, plain for the rest.
+# fzf keeps ANSI escapes in --prompt; rofi and dmenu would print them raw.
+menu_label() {
+    case "$menu_program" in
+        fzf) printf '\033[1m%s\033[0m %s' "$1" "$2" ;;
+        *) printf '%s %s' "$1" "$2" ;;
+    esac
+}
+
+menu() {
+    case "$menu_program" in
+        fzf) fzf --reverse --cycle --prompt "$1" ;;
+        rofi) rofi -sort -dmenu -i -p "$1" ;;
+        dmenu) dmenu -l 20 -p "$1" ;;
+        *) "$menu_program" "$1" ;;
+    esac
+}
+
+# Number the candidates and return the chosen original line.
+# Optional second argument picks which tab-separated field to show in the menu.
+nth() {
+    _stdin="$(cat)"
+    [ -z "$_stdin" ] && return 1
+    _count="$(printf '%s\n' "$_stdin" | wc -l | tr -d '[:space:]')"
+    if [ "$_count" -eq 1 ]; then
+        printf '%s\n' "$_stdin"
+        return 0
+    fi
+    if [ -n "$2" ]; then
+        _display="$(printf '%s\n' "$_stdin" | cut -f"$2")"
+    else
+        _display="$_stdin"
+    fi
+    _sel="$(printf '%s\n' "$_display" | nl -w 2 -s ') ' | menu "$1")"
+    [ -z "$_sel" ] && return 1
+    _n="$(printf '%s\n' "$_sel" | sed -nE 's/^ *([0-9]+)\).*/\1/p')"
+    [ -z "$_n" ] && return 1
+    printf '%s\n' "$_stdin" | sed -n "${_n}p"
+}
+
+# RESOLVE
+
+# episode path(s) for episode $1
+episode_urls() {
+    printf '%s\n' "$_episode_maps" |
+        awk -F '\t' -v e="$1" '$1 == e { print $2 }' |
+        awk '!seen[$0]++'
+}
+
+# slug/number from an episode path or URL.
+episode_slug() {
+    printf '%s\n' "${1#*/anime/}" | sed -E 's|/episode/.*||'
+}
+
+episode_number() {
+    printf '%s\n' "$1" | sed -nE 's|.*/episode/([0-9]+).*|\1|p' | head -n 1
+}
+
+# Play one signed mp4 at the chosen height, primary mirror first.
+try_gdrive() {
+    _gh="$1"
+    _gsrc="$2"
+    while IFS= read -r _gu; do
+        [ -z "$_gu" ] && continue
+        if video_ok "$_gu"; then
+            printf '%s\n' "$_gu"
+            return 0
+        fi
+    done <<EOF
+$(printf '%s\n' "$_gsrc" | gdrive_urls_at "$_gh")
+EOF
+    return 1
+}
+
+# Resolve an episode to a direct stream. mirainime protects /json with a
+# cookie-bound header token; the embed page hands out both. HLS is the single
+# "auto" stream, while gdrive_sources carry 720p/480p/360p mp4 mirrors.
+resolve_video() {
+    _ep_url="$1"
+    _want_q="${2:-best}"
+    case "$_ep_url" in
+        http*) _full_url="$_ep_url" ;;
+        *) _full_url="$base_url$_ep_url" ;;
+    esac
+    _slug="$(episode_slug "$_full_url")"
+    _num="$(episode_number "$_full_url")"
+    [ -n "$_slug" ] && [ -n "$_num" ] || return 1
+
+    _embed="$base_url/embed/$_slug/$_num"
+    _jar="$(mktemp 2>/dev/null || mktemp -t ani-id-v4)"
+    [ -n "$_jar" ] || return 1
+    _epage="$("$curl_exe" -fsSL --max-time 20 -A "$user_agent" -e "$referer" \
+        -c "$_jar" "$_embed" 2>/dev/null)" || _epage=""
+    if [ -z "$_epage" ]; then
+        rm -f "$_jar"
+        return 1
+    fi
+    _jurl="$(printf '%s' "$_epage" | parse_json_url)"
+    _tok="$(printf '%s' "$_epage" | parse_stream_token)"
+    if [ -z "$_jurl" ] || [ -z "$_tok" ]; then
+        rm -f "$_jar"
+        return 1
+    fi
+    _json="$("$curl_exe" -fsSL --max-time 25 -A "$user_agent" -b "$_jar" -e "$_embed" \
+        -H 'Accept: application/json' -H 'X-Requested-With: XMLHttpRequest' \
+        -H "X-Stream-Token: $_tok" "$_jurl" 2>/dev/null)" || _json=""
+    rm -f "$_jar"
+    [ -n "$_json" ] || return 1
+
+    _hls="$(printf '%s' "$_json" | parse_hls_url)"
+    _sources="$(printf '%s' "$_json" | parse_gdrive_sources)"
+
+    case "$_want_q" in
+        "" | best)
+            if [ -n "$_hls" ] && video_ok "$_hls"; then
+                printf '%s\n' "$_hls"
+                return 0
+            fi
+            _gh="$(printf '%s\n' "$_sources" | gdrive_height 9999)"
+            ;;
+        *)
+            _gh="$(printf '%s\n' "$_sources" | gdrive_height "${_want_q%p}")"
+            ;;
+    esac
+
+    if [ -n "$_gh" ]; then
+        _video="$(try_gdrive "$_gh" "$_sources")"
+        if [ -n "$_video" ]; then
+            printf '%s\n' "$_video"
+            return 0
+        fi
+    fi
+
+    if [ -n "$_hls" ] && video_ok "$_hls"; then
+        case "$_want_q" in
+            "" | best) ;;
+            *) warn "$_want_q not available, using best" ;;
+        esac
+        printf '%s\n' "$_hls"
+        return 0
+    fi
+    return 1
+}
+
+# PLAYBACK
+
+play_episode() {
+    _candidate="$(episode_urls "$ep_no" | head -n 1)"
+    [ -z "$_candidate" ] && die "Episode $ep_no not found"
+    info "Resolving $anime_title episode $ep_no..."
+    _video="$(resolve_video "$_candidate" "$quality")"
+    [ -z "$_video" ] && die "No sources found for episode $ep_no"
+
+    if [ "$no_detach" = 0 ] && [ "$player_function" != "debug" ] && [ "$player_function" != "download" ]; then
+        # Wait for the previous detached player before starting the next episode.
+        wait
+    fi
+
+    case "$player_function" in
+        debug)
+            printf 'Video: %s\n' "$_video"
+            ;;
+        download)
+            _name="$(sanitize_filename "$anime_title Episode $ep_no")"
+            mkdir -p "$download_dir" || return 1
+            case "$_video" in
+                *.m3u8*)
+                    if command -v yt-dlp >/dev/null 2>&1; then
+                        yt-dlp --user-agent "$user_agent" --referer "$referer" \
+                            -o "$download_dir/$_name.mp4" "$_video" || return 1
+                    elif command -v ffmpeg >/dev/null 2>&1; then
+                        ffmpeg -nostdin -y -user_agent "$user_agent" \
+                            -headers "Referer: $referer" -i "$_video" \
+                            -c copy "$download_dir/$_name.mp4" || return 1
+                    else
+                        die "Downloading HLS needs yt-dlp or ffmpeg"
+                    fi
+                    ;;
+                *)
+                    if command -v yt-dlp >/dev/null 2>&1; then
+                        yt-dlp --user-agent "$user_agent" --referer "$referer" \
+                            -o "$download_dir/$_name.mp4" "$_video" || return 1
+                    else
+                        fetch "$_video" >"$download_dir/$_name.mp4" || return 1
+                    fi
+                    ;;
+            esac
+            info "Downloaded: $download_dir/$_name.mp4"
+            ;;
+        android_mpv) android_mpv_play ;;
+        android_vlc) android_vlc_play ;;
+        *vlc*)
+            # shellcheck disable=SC2086
+            nohup "$player_function" --http-referrer="$referer" \
+                --http-user-agent="$user_agent" --play-and-exit \
+                --meta-title="$anime_title Episode $ep_no" $player_extra_flags \
+                "$_video" >/dev/null 2>&1 &
+            ;;
+        *)
+            if [ "$no_detach" = 1 ]; then
+                # shellcheck disable=SC2086
+                "$player_function" --user-agent="$user_agent" --referrer="$referer" \
+                    --ytdl=no --force-media-title="$anime_title Episode $ep_no" \
+                    $player_extra_flags "$_video"
+            else
+                # shellcheck disable=SC2086
+                nohup "$player_function" --user-agent="$user_agent" --referrer="$referer" \
+                    --ytdl=no --force-media-title="$anime_title Episode $ep_no" \
+                    $player_extra_flags "$_video" >/dev/null 2>&1 &
+            fi
+            ;;
+    esac
+
+    case "$player_function" in
+        debug) ;;
+        *) history_set "$anime_url" "$anime_title" "$ep_no" ;;
+    esac
+}
+
+play_all() {
+    _range="$(expand_range "$ep_no" "$_ep_list")"
+    [ -z "$_range" ] && die "Invalid episode!"
+    for _one in $_range; do
+        ep_no="$_one"
+        play_episode
+    done
+}
+
+# SELECTION
+
+# Load every episode of $anime_url. The anime page carries the first batch;
+# later batches come from /anime/<slug>/episodes?page=N as JSON.
+load_episode_list() {
+    _slug="$(episode_slug "$anime_url")"
+    [ -n "$_slug" ] || return 1
+    _page="$(fetch "$anime_url")" || return 1
+    _episode_maps="$(printf '%s' "$_page" | parse_episodes "$_slug")"
+    _page_n=2
+    while [ "$_page_n" -le 500 ]; do
+        _json="$(fetch_json "$base_url/anime/$_slug/episodes?page=$_page_n&sort=asc")" || break
+        [ -n "$_json" ] || break
+        _more="$(printf '%s' "$_json" | parse_episodes "$_slug")"
+        [ -n "$_more" ] && _episode_maps="$_episode_maps
+$_more"
+        _next="$(printf '%s' "$_json" | sed -nE 's/.*"next_page":([0-9]+|null).*/\1/p' | head -n 1)"
+        case "$_next" in
+            null) break ;;
+            '')
+                # No pagination metadata: keep going while pages add episodes.
+                [ -n "$_more" ] || break
+                _page_n=$((_page_n + 1))
+                ;;
+            *) _page_n="$_next" ;;
+        esac
+    done
+    _episode_maps="$(printf '%s\n' "$_episode_maps" |
+        awk -F '\t' 'NF >= 2 && !seen[$1]++' | sort -n)"
+    [ -n "$_episode_maps" ] || return 1
+    _ep_list="$(printf '%s\n' "$_episode_maps" | cut -f1 | sort -n -u)"
+}
+
+load_episodes() {
+    load_episode_list || die "Could not load $anime_url"
+    if [ -n "$ep_no" ]; then
+        [ -z "$(expand_range "$ep_no" "$_ep_list")" ] && die "Invalid episode!"
+    else
+        _sel="$(printf '%s\n' "$_ep_list" | nth "$(menu_label "Select" "episode: ")")"
+        [ -z "$_sel" ] && die "Invalid episode selection"
+        ep_no="$_sel"
+    fi
+}
+
+load_search() {
+    if [ -z "$query" ]; then
+        printf '\033[1mSearch\033[0m Anime: ' >&2
+        read -r query
+    fi
+    query="$(normalize_query "$query")"
+    [ -z "$query" ] && die "No query given"
+    _results="$(search "$query")" || die "Search failed"
+    _anime_list="$(printf '%s' "$_results" | parse_search)"
+    [ -z "$_anime_list" ] && die "No results found"
+    if [ -n "$index" ]; then
+        _sel="$(printf '%s\n' "$_anime_list" | sed -n "${index}p")"
+    else
+        _sel="$(printf '%s\n' "$_anime_list" | nth "$(menu_label "Select" "anime: ")" 2)"
+    fi
+    [ -z "$_sel" ] && die "Invalid anime selection"
+    anime_url="$base_url$(printf '%s' "$_sel" | cut -f1)"
+    anime_title="$(printf '%s' "$_sel" | cut -f2)"
+    load_episodes
+}
+
+load_history() {
+    [ -f "$histfile" ] || die "No history yet"
+    _hist="$(awk -F '\t' -v OFS='\t' '{ print $2 " - episode " $3, $1, $3 }' "$histfile")"
+    [ -z "$_hist" ] && die "No history yet"
+    if [ -n "$index" ]; then
+        _sel="$(printf '%s\n' "$_hist" | sed -n "${index}p")"
+    else
+        _sel="$(printf '%s\n' "$_hist" | nth "$(menu_label "Continue" "watching: ")" 1)"
+    fi
+    [ -z "$_sel" ] && die "Invalid selection"
+    anime_url="$(printf '%s' "$_sel" | cut -f2)"
+    anime_title="$(printf '%s' "$_sel" | cut -f1 | sed 's/ - episode .*//')"
+    _stored="$(printf '%s' "$_sel" | cut -f3)"
+    load_episode_list || die "Could not load $anime_url"
+    ep_no="$(next_after "$_stored" "$_ep_list")"
+}
+
+# UPDATE
+
+# Follow symlinks so the update replaces the real file, not the link.
+self_path() {
+    _self="$1"
+    case "$_self" in
+        */*) ;;
+        *)
+            _found="$(command -v "$_self" 2>/dev/null)" || _found=""
+            [ -n "$_found" ] && _self="$_found"
+            ;;
+    esac
+    _hops=0
+    while [ -L "$_self" ] && [ "$_hops" -lt 20 ]; do
+        _link="$(readlink "$_self")" || break
+        case "$_link" in
+            /*) _self="$_link" ;;
+            *) _self="$(dirname "$_self")/$_link" ;;
+        esac
+        _hops=$((_hops + 1))
+    done
+    printf '%s\n' "$_self"
+}
+
+# Exit 0 when $1 is a newer version than $2.
+version_gt() {
+    awk -v a="$1" -v b="$2" 'BEGIN {
+        na = split(a, x, /[.-]/)
+        nb = split(b, y, /[.-]/)
+        n = (na > nb) ? na : nb
+        for (i = 1; i <= n; i++) {
+            p = (i <= na) ? x[i] + 0 : 0
+            q = (i <= nb) ? y[i] + 0 : 0
+            if (p > q) exit 0
+            if (p < q) exit 1
+        }
+        exit 1
+    }'
+}
+
+# Replace the running script with the newest one published upstream.
+# An explicit path is used by the tests; normal use updates $0.
+self_update() {
+    _path="$(self_path "${1:-$0}")"
+    _dir="$(dirname "$_path")"
+    _name="${_path##*/}"
+    if [ ! -w "$_path" ] && [ ! -w "$_dir" ]; then
+        die "Cannot write $_path. Reinstall as root or update manually."
+    fi
+    info "Checking for updates..."
+    _tmp="$_dir/.$_name.update.$$"
+    if ! "$curl_exe" -fsSL --max-time 30 -A "$user_agent" "$update_url" -o "$_tmp"; then
+        rm -f "$_tmp"
+        die "Could not download the update from $update_url"
+    fi
+    _new_version="$(sed -n 's/^version_number="\([^"]*\)".*/\1/p' "$_tmp" | head -n 1)"
+    if [ -z "$_new_version" ] ||
+        ! head -n 1 "$_tmp" | grep -q '^#!/bin/sh' ||
+        ! grep -q 'mirainime' "$_tmp"; then
+        rm -f "$_tmp"
+        die "Downloaded file does not look like ani-id-cli-v4"
+    fi
+    if ! sh -n "$_tmp" 2>/dev/null; then
+        rm -f "$_tmp"
+        die "Downloaded update has syntax errors"
+    fi
+    if ! version_gt "$_new_version" "$version_number"; then
+        rm -f "$_tmp"
+        info "Already up to date ($version_number)."
+        return 0
+    fi
+    chmod 755 "$_tmp" || {
+        rm -f "$_tmp"
+        die "Could not make the update executable"
+    }
+    if ! mv -f "$_tmp" "$_path"; then
+        rm -f "$_tmp"
+        die "Could not replace $_path"
+    fi
+    info "Updated ani-id-cli-v4: $version_number -> $_new_version"
+}
+
+# CLI
+
+help_info() {
+    printf '%s\n' \
+        "Usage: ${0##*/} [options] [query]" \
+        "" \
+        "Options:" \
+        "  -q, --quality <best|1080p|720p|480p|360p>" \
+        "                                       Video quality (default: best)" \
+        "  -e, --episode, -r, --range <spec>    Episode number, range (5-7), or list (\"5 6\")" \
+        "  -d, --download                       Download instead of playing" \
+        "  -c, --continue                       Continue from history" \
+        "  -S, --select-nth <n>                 Pick the nth search/history result" \
+        "      --debug                          Print the resolved video URL and exit" \
+        "      --vlc                            Use vlc instead of mpv" \
+        "      --no-detach                      Keep the player in the foreground" \
+        "  -U, --update                         Update ani-id-cli-v4 to the newest version" \
+        "  -h, --help                           Show this help" \
+        "  -V, --version                        Show the version" \
+        "" \
+        "Environment: ANI_ID_BASE, ANI_ID_PLAYER, ANI_ID_PLAYER_FLAGS, ANI_ID_QUALITY," \
+        "             ANI_ID_DOWNLOAD_DIR, ANI_ID_HIST_DIR, ANI_ID_MENU, ANI_ID_CURL," \
+        "             ANI_ID_UPDATE_URL" \
+        "" \
+        "Examples:" \
+        "  ${0##*/} one piece" \
+        "  ${0##*/} -q 720p -e 5-7 \"one piece\"" \
+        "  ${0##*/} -c" \
+        "  ${0##*/} -U" \
+        "  ${0##*/} --debug -e 1 naruto"
+    exit 0
+}
+
+parse_args() {
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            -q | --quality)
+                [ $# -lt 2 ] && die "missing argument for $1"
+                quality="$2"
+                shift
+                ;;
+            -e | -r | --episode | --range)
+                [ $# -lt 2 ] && die "missing argument for $1"
+                ep_no="$2"
+                shift
+                ;;
+            -d | --download) player_function=download ;;
+            -c | --continue) source=history ;;
+            -S | --select-nth)
+                [ $# -lt 2 ] && die "missing argument for $1"
+                index="$2"
+                shift
+                ;;
+            --debug) player_function=debug ;;
+            --vlc) player_function=vlc ;;
+            --no-detach) no_detach=1 ;;
+            -U | --update) update_now=1 ;;
+            -h | --help) help_info ;;
+            -V | --version)
+                printf '%s\n' "$version_number"
+                exit 0
+                ;;
+            --)
+                shift
+                query="${query:+$query }$*"
+                break
+                ;;
+            -*) die "Unknown option: $1" ;;
+            *) query="${query:+$query }$1" ;;
+        esac
+        shift
+    done
+}
+
+main() {
+    parse_args "$@"
+
+    if [ "$update_now" = 1 ]; then
+        dep_ch "$curl_exe"
+        self_update
+        return 0
+    fi
+
+    if [ ! -t 0 ]; then
+        command -v dmenu >/dev/null 2>&1 && menu_program=dmenu
+        command -v rofi >/dev/null 2>&1 && menu_program=rofi
+    fi
+
+    dep_ch "$curl_exe"
+    dep_ch "$menu_program"
+
+    if is_android; then
+        player_function="$(android_player_for "$player_function")"
+    elif [ -z "$player_function" ]; then
+        player_function="$(dep_ch_failover "mpv,vlc")" || die "No player found. Looked for mpv and vlc."
+    fi
+    case "$player_function" in
+        debug) ;;
+        download)
+            command -v yt-dlp >/dev/null 2>&1 || command -v ffmpeg >/dev/null 2>&1 ||
+                command -v "$curl_exe" >/dev/null 2>&1 ||
+                die "Downloading needs yt-dlp, ffmpeg, or curl"
+            ;;
+        android_mpv | android_vlc)
+            command -v am >/dev/null 2>&1 ||
+                die "Program am not found. On Android 14 install termux-am: pkg install termux-am"
+            warn "Player checking is disabled on Android; install the mpv or VLC APK."
+            warn "mpv needs include=\"/storage/emulated/0/mpv/mpv.config.mp4\" in its mpv.conf."
+            ;;
+        *) dep_ch "$player_function" ;;
+    esac
+    trap 'android_cleanup; exit 1' INT HUP TERM
+
+    case "$source" in
+        history) load_history ;;
+        *) load_search ;;
+    esac
+
+    play_all
+
+    case "$player_function" in
+        debug | download) exit 0 ;;
+    esac
+
+    while :; do
+        _cmd="$(printf 'next\nreplay\nprevious\nselect\nchange_quality\nquit' |
+            nth "$(menu_label "Playing" "$anime_title episode $ep_no... ")")"
+        case "$_cmd" in
+            next)
+                ep_no="$(printf '%s\n' "$_ep_list" | sed -n "/^${ep_no}\$/{n;p;}")"
+                [ -z "$ep_no" ] && die "Out of range"
+                ;;
+            replay) ;;
+            previous)
+                ep_no="$(printf '%s\n' "$_ep_list" | sed -n "/^${ep_no}\$/{g;1!p;};h")"
+                [ -z "$ep_no" ] && die "Out of range"
+                ;;
+            select)
+                _sel="$(printf '%s\n' "$_ep_list" | nth "$(menu_label "Select" "episode: ")")"
+                [ -z "$_sel" ] && continue
+                ep_no="$_sel"
+                ;;
+            change_quality)
+                _newq="$(printf 'best\n1080p\n720p\n480p\n360p' | nth "$(menu_label "Select" "quality: ")")"
+                [ -z "$_newq" ] && continue
+                quality="$_newq"
+                ;;
+            *) exit 0 ;;
+        esac
+        play_all
+    done
+}
+
+# Sourced by the test runner: define functions, do not run.
+if [ "${ANI_ID_CLI_LIB:-0}" != 1 ]; then
+    main "$@"
+fi

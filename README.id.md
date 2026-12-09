@@ -38,6 +38,7 @@ Showcase
 - [Penggunaan](#penggunaan)
 - [v2: nimegami.id](#v2-nimegamiid)
 - [v3: anime-indo.lol](#v3-anime-indolol)
+- [v4: mirainime.com](#v4-mirainimecom)
 - [FAQ](#faq)
 - [Kontribusi](#kontribusi)
 - [Lisensi](#lisensi)
@@ -230,7 +231,7 @@ Hapus riwayat tontonan:
 
 ```sh
 rm -rf ~/.local/state/ani-id-cli
-rm -rf ~/.local/state/ani-id-cli-v2 ~/.local/state/ani-id-cli-v3
+rm -rf ~/.local/state/ani-id-cli-v2 ~/.local/state/ani-id-cli-v3 ~/.local/state/ani-id-cli-v4
 ```
 
 </details>
@@ -246,11 +247,12 @@ ani-id-cli -U
 kalau versi remote lebih baru. Hasil unduhan diperiksa shebang, header
 `ani-id-cli`, dan sintaks `sh -n` sebelum dipasang.
 
-Flag yang sama memperbarui v2 dan v3 dari filenya sendiri:
+Flag yang sama memperbarui v2, v3, dan v4 dari filenya sendiri:
 
 ```sh
 ani-id-cli-v2 -U
 ani-id-cli-v3 -U
+ani-id-cli-v4 -U
 ```
 
 Set `ANI_ID_UPDATE_URL` untuk menunjuk salinan lain (dipakai oleh tes).
@@ -373,6 +375,43 @@ ke player, sedangkan kualitas tetap memilih varian itu kalau ada. Mirror
 
 Untuk unduh, `yt-dlp` diutamakan. Kalau tidak ada, `ffmpeg` menyalin stream
 HLS; kalau `ffmpeg` juga tidak ada, CLI memberi petunjuk instalasi.
+
+## v4: mirainime.com
+
+`ani-id-cli-v4` adalah sumber keempat, mengambil data dari
+[mirainime.com](https://mirainime.com). Alur dan opsinya sama. Pencarian
+memakai endpoint JSON live-search situs, dan daftar episode diambil per
+halaman dari API JSON yang sama dengan player webnya.
+
+```sh
+ani-id-cli-v4 one piece
+ani-id-cli-v4 -q 720p -e 5-7 "black clover season 2"
+ani-id-cli-v4 -d -e 1 "chainsaw man movie"
+ani-id-cli-v4 -c
+ani-id-cli-v4 --debug -e 1 naruto
+```
+
+Pasang di samping v1, v2, dan v3:
+
+```sh
+cp ani-id-cli-v4 ~/.local/bin/ani-id-cli-v4
+chmod +x ~/.local/bin/ani-id-cli-v4
+```
+
+Kualitasnya `best`, `1080p`, `720p`, `480p`, dan `360p`. mirainime menyediakan
+satu stream HLS "auto" plus mirror mp4 per resolusi (720p/480p/360p, dan 1080p
+untuk sebagian judul). `best` mengutamakan HLS lalu jatuh ke mp4 tertinggi;
+kualitas tetap memilih mirror mp4 itu, lalu resolusi terdekat di bawahnya.
+Endpoint stream dilindungi token yang terikat cookie, jadi CLI membuka halaman
+embed dulu dan memakai sesinya. Header `Referer` wajib; CLI meneruskannya ke
+`mpv`, `vlc`, `yt-dlp`, `ffmpeg`, dan `curl`.
+
+Serial panjang diambil 52 episode per halaman, jadi permintaan pertama untuk
+judul seperti One Piece butuh beberapa detik untuk mengambil semua halaman.
+Riwayat disimpan terpisah di `~/.local/state/ani-id-cli-v4/history`.
+
+Untuk unduh, `yt-dlp` diutamakan. Kalau tidak ada, `ffmpeg` menyalin stream
+HLS; mp4 langsung memakai `curl` sebagai cadangan.
 
 ## FAQ
 

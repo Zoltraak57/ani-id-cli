@@ -42,6 +42,7 @@ Showcase
 - [Usage](#usage)
 - [v2: nimegami.id](#v2-nimegamiid)
 - [v3: anime-indo.lol](#v3-anime-indolol)
+- [v4: mirainime.com](#v4-mirainimecom)
 - [FAQ](#faq)
 - [Contributing](#contributing)
 - [License](#license)
@@ -234,7 +235,7 @@ Remove the watch history:
 
 ```sh
 rm -rf ~/.local/state/ani-id-cli
-rm -rf ~/.local/state/ani-id-cli-v2 ~/.local/state/ani-id-cli-v3
+rm -rf ~/.local/state/ani-id-cli-v2 ~/.local/state/ani-id-cli-v3 ~/.local/state/ani-id-cli-v4
 ```
 
 </details>
@@ -250,11 +251,12 @@ ani-id-cli -U
 remote version is newer. The download is checked for a valid shebang, the
 `ani-id-cli` header, and `sh -n` syntax before it is installed.
 
-The same flag updates v2 and v3 from their own files:
+The same flag updates v2, v3, and v4 from their own files:
 
 ```sh
 ani-id-cli-v2 -U
 ani-id-cli-v3 -U
+ani-id-cli-v4 -U
 ```
 
 Set `ANI_ID_UPDATE_URL` to point at another copy (used by the tests).
@@ -377,6 +379,43 @@ to the player, and a fixed quality picks that variant when it exists. The
 
 For downloads, `yt-dlp` is preferred. Without it, `ffmpeg` copies the HLS
 stream; a missing `ffmpeg` is reported with an install hint.
+
+## v4: mirainime.com
+
+`ani-id-cli-v4` is the fourth source, scraping
+[mirainime.com](https://mirainime.com). Same flow and the same flags. Search
+uses the site's live-search JSON endpoint, and episode lists are paged from the
+same JSON API the web player uses.
+
+```sh
+ani-id-cli-v4 one piece
+ani-id-cli-v4 -q 720p -e 5-7 "black clover season 2"
+ani-id-cli-v4 -d -e 1 "chainsaw man movie"
+ani-id-cli-v4 -c
+ani-id-cli-v4 --debug -e 1 naruto
+```
+
+Install it next to v1, v2, and v3:
+
+```sh
+cp ani-id-cli-v4 ~/.local/bin/ani-id-cli-v4
+chmod +x ~/.local/bin/ani-id-cli-v4
+```
+
+Qualities are `best`, `1080p`, `720p`, `480p`, and `360p`. mirainime exposes a
+single HLS "auto" stream plus per-resolution mp4 mirrors (720p/480p/360p, and
+1080p for some titles). `best` prefers HLS and falls back to the highest mp4; a
+fixed quality picks that mp4 mirror, then the nearest lower one. The stream
+endpoint is protected by a cookie-bound token, so the CLI loads the embed page
+first and reuses its session. A `Referer` header is required; the CLI passes it
+to `mpv`, `vlc`, `yt-dlp`, `ffmpeg`, and `curl`.
+
+Long series are paged 52 episodes at a time, so the first request for titles
+such as One Piece takes a few seconds while every page is fetched. History is
+kept separately in `~/.local/state/ani-id-cli-v4/history`.
+
+For downloads, `yt-dlp` is preferred. Without it, `ffmpeg` copies the HLS
+stream; a direct mp4 falls back to `curl`.
 
 ## FAQ
 
