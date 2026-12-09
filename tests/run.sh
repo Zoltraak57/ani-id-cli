@@ -3,7 +3,7 @@
 set -u
 
 cd "$(dirname "$0")" || exit 1
-ANI_ID_CLI_LIB=1 . ../ani-id-cli || exit 1
+ANI_ID_CLI_LIB=1 . ../ani-id-cli-v1 || exit 1
 
 tests=0
 failures=0

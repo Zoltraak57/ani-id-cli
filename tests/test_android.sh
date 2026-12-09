@@ -18,8 +18,8 @@ rm -rf "$_tmp_conf"
 referer=$_old_referer
 user_agent=$_old_agent
 
-assert_eq "0" "$(ANI_ID_CLI_LIB=1 TERMUX_VERSION=0.118 sh -c '. ../ani-id-cli; is_android; echo $?')" "is_android detects Termux"
-assert_eq "1" "$(ANI_ID_CLI_LIB=1 env -u TERMUX_VERSION -u PREFIX -u ANDROID_ROOT sh -c '. ../ani-id-cli; is_android; echo $?')" "is_android is false on a normal Linux host"
+assert_eq "0" "$(ANI_ID_CLI_LIB=1 TERMUX_VERSION=0.118 sh -c '. ../ani-id-cli-v1; is_android; echo $?')" "is_android detects Termux"
+assert_eq "1" "$(ANI_ID_CLI_LIB=1 env -u TERMUX_VERSION -u PREFIX -u ANDROID_ROOT sh -c '. ../ani-id-cli-v1; is_android; echo $?')" "is_android is false on a normal Linux host"
 
 # The launch wrappers hand the stream URL and app component to am.
 _tmp_am=$(mktemp -d)

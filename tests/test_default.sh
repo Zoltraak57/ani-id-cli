@@ -1,0 +1,35 @@
+# ani-id-cli default launcher tests: v4 is the default source.
+# Each fake version prints its own name so the selected script is visible.
+# PATH is trimmed so an installed ani-id-cli-vN cannot leak into these tests.
+
+_tmp_default="$(mktemp -d 2>/dev/null || mktemp -d -t ani-id-default)"
+cp ../ani-id-cli "$_tmp_default/ani-id-cli"
+chmod 755 "$_tmp_default/ani-id-cli"
+for _v in 1 2 3 4; do
+    printf '#!/bin/sh\nprintf "v%s %%s\\n" "$*"\n' "$_v" >"$_tmp_default/ani-id-cli-v$_v"
+    chmod 755 "$_tmp_default/ani-id-cli-v$_v"
+done
+
+_path="/usr/bin:/bin"
+assert_eq "v4 one piece" "$(PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
+    "default launcher runs v4 by default"
+assert_eq "v3 one piece" "$(ANI_ID_DEFAULT=v3 PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
+    "default launcher accepts a vN override"
+assert_eq "v2 one piece" "$(ANI_ID_DEFAULT=2 PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
+    "default launcher accepts a numeric override"
+
+ln -s "$_tmp_default/ani-id-cli" "$_tmp_default/launcher-link"
+assert_eq "v4 one piece" "$(PATH="$_path" "$_tmp_default/launcher-link" one piece)" \
+    "default launcher follows a symlink to find its siblings"
+
+assert_eq "1" "$(ANI_ID_DEFAULT=v9 PATH="$_path" "$_tmp_default/ani-id-cli" 2>/dev/null; echo $?)" \
+    "default launcher rejects an unknown version"
+
+rm -f "$_tmp_default"/ani-id-cli-v*
+_err="$(ANI_ID_DEFAULT=v4 PATH="$_path" "$_tmp_default/ani-id-cli" 2>&1)"
+assert_eq "1" "$(ANI_ID_DEFAULT=v4 PATH="$_path" "$_tmp_default/ani-id-cli" >/dev/null 2>&1; echo $?)" \
+    "default launcher fails when the chosen version is missing"
+assert_contains "ani-id-cli-v4 is not installed" "$_err" \
+    "default launcher explains which version is missing"
+
+rm -rf "$_tmp_default"

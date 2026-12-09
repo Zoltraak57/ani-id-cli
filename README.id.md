@@ -17,7 +17,9 @@ Inspired by <a href="https://github.com/pystardust/ani-cli">ani-cli</a>
 </p>
 
 <h3 align="center">
-CLI shell untuk mencari, streaming, dan mengunduh anime subtitle Indonesia dari <a href="https://otakudesu.blog">Otakudesu</a>.
+CLI shell untuk mencari, streaming, dan mengunduh anime subtitle Indonesia.
+<code>ani-id-cli</code> menjalankan sumber rekomendasi,
+<a href="https://mirainime.com">mirainime.com</a>.
 </h3>
 
 <h1 align="center">
@@ -36,6 +38,8 @@ Showcase
 - [Update](#update)
 - [Dependensi](#dependensi)
 - [Penggunaan](#penggunaan)
+- [Sumber default](#sumber-default)
+- [v1: otakudesu.blog](#v1-otakudesublog)
 - [v2: nimegami.id](#v2-nimegamiid)
 - [v3: anime-indo.lol](#v3-anime-indolol)
 - [v4: mirainime.com](#v4-mirainimecom)
@@ -132,9 +136,13 @@ Lalu install CLI dari source:
 git clone https://github.com/Zoltraak57/ani-id-cli.git
 cd ani-id-cli
 mkdir -p ~/.local/bin
-cp ani-id-cli ~/.local/bin/ani-id-cli
-chmod +x ~/.local/bin/ani-id-cli
+cp ani-id-cli ani-id-cli-v4 ~/.local/bin/
+chmod +x ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v4
 ```
+
+`ani-id-cli` adalah launcher dan `ani-id-cli-v4` adalah sumber rekomendasi yang
+dijalankannya. Pasang juga `ani-id-cli-v1`, `ani-id-cli-v2`, atau
+`ani-id-cli-v3` kalau ingin katalog lainnya.
 
 Pastikan `~/.local/bin` ada di `PATH`.
 
@@ -156,6 +164,7 @@ Install CLI:
 git clone https://github.com/Zoltraak57/ani-id-cli.git
 cd ani-id-cli
 install -Dm755 ani-id-cli "$PREFIX/bin/ani-id-cli"
+install -Dm755 ani-id-cli-v4 "$PREFIX/bin/ani-id-cli-v4"
 ```
 
 Di Android 14, `termux-am` wajib dipasang supaya perintah `am` bisa membuka
@@ -207,9 +216,13 @@ Cocok untuk distro lain atau kalau ingin versi terbaru. Install dulu
 git clone https://github.com/Zoltraak57/ani-id-cli.git
 cd ani-id-cli
 mkdir -p ~/.local/bin
-cp ani-id-cli ~/.local/bin/ani-id-cli
-chmod +x ~/.local/bin/ani-id-cli
+cp ani-id-cli ani-id-cli-v4 ~/.local/bin/
+chmod +x ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v4
 ```
+
+`ani-id-cli` adalah launcher dan `ani-id-cli-v4` adalah sumber rekomendasi yang
+dijalankannya. Pasang juga `ani-id-cli-v1`, `ani-id-cli-v2`, atau
+`ani-id-cli-v3` kalau ingin katalog lainnya.
 
 Pastikan `~/.local/bin` ada di `PATH`.
 
@@ -232,13 +245,17 @@ Pastikan `~/.local/bin` ada di `PATH`.
 - Manual:
 
   ```sh
-  rm -f ~/.local/bin/ani-id-cli
+  rm -f ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v1 \
+        ~/.local/bin/ani-id-cli-v2 ~/.local/bin/ani-id-cli-v3 \
+        ~/.local/bin/ani-id-cli-v4
   ```
 
 - Termux:
 
   ```sh
-  rm -f "$PREFIX/bin/ani-id-cli"
+  rm -f "$PREFIX/bin/ani-id-cli" "$PREFIX/bin/ani-id-cli-v1" \
+        "$PREFIX/bin/ani-id-cli-v2" "$PREFIX/bin/ani-id-cli-v3" \
+        "$PREFIX/bin/ani-id-cli-v4"
   ```
 
 Hapus riwayat tontonan:
@@ -261,9 +278,11 @@ ani-id-cli -U
 kalau versi remote lebih baru. Hasil unduhan diperiksa shebang, header
 `ani-id-cli`, dan sintaks `sh -n` sebelum dipasang.
 
-Flag yang sama memperbarui v2, v3, dan v4 dari filenya sendiri:
+`ani-id-cli -U` memperbarui sumber default (v4). Tiap versi juga bisa
+memperbarui dirinya dari filenya sendiri:
 
 ```sh
+ani-id-cli-v1 -U
 ani-id-cli-v2 -U
 ani-id-cli-v3 -U
 ani-id-cli-v4 -U
@@ -317,15 +336,58 @@ Setelah memutar episode, tersedia menu `next`, `replay`, `previous`,
 
 | Variabel | Default | Keterangan |
 | --- | --- | --- |
-| `ANI_ID_BASE` | `https://otakudesu.blog` | Domain sumber |
+| `ANI_ID_BASE` | domain masing-masing | Ganti domain sumber (`https://mirainime.com` untuk default v4) |
+| `ANI_ID_DEFAULT` | `v4` | Sumber yang dijalankan launcher `ani-id-cli` (`v1`–`v4`) |
 | `ANI_ID_PLAYER` | `mpv` lalu `vlc` | Player |
 | `ANI_ID_PLAYER_FLAGS` | kosong | Argumen tambahan untuk player |
 | `ANI_ID_QUALITY` | `best` | Kualitas default |
 | `ANI_ID_DOWNLOAD_DIR` | `.` | Folder unduhan |
-| `ANI_ID_HIST_DIR` | `~/.local/state/ani-id-cli` | Folder riwayat |
+| `ANI_ID_HIST_DIR` | per versi | Folder riwayat (mis. `~/.local/state/ani-id-cli-v4`) |
 | `ANI_ID_MENU` | `fzf` | Program menu |
 | `ANI_ID_CURL` | `curl` | Binary curl |
 | `ANI_ID_UPDATE_URL` | GitHub raw `main` | URL skrip untuk `-U` |
+
+## Sumber default
+
+`ani-id-cli` adalah launcher kecil. Ia menjalankan sumber rekomendasi, saat ini
+**v4 (mirainime.com)**, dan meneruskan semua opsi ke sana. Semua versi bisa
+dipasang berdampingan dan menyimpan riwayat masing-masing.
+
+```sh
+ani-id-cli one piece                     # v4, default
+ani-id-cli-v3 one piece                  # anime-indo.lol
+ANI_ID_DEFAULT=v3 ani-id-cli one piece   # sama, lewat launcher
+```
+
+v4 dipilih jadi default karena saat pengujian katalognya paling luas, daftar
+episodenya lengkap dan berhalaman (One Piece sampai episode 1180), pencariannya
+memakai JSON, serta menyediakan HLS dan mirror mp4 per kualitas. Kalau situs
+default sedang down atau judulnya tidak ada, coba `ani-id-cli-v1`,
+`ani-id-cli-v2`, atau `ani-id-cli-v3`; masing-masing mengambil dari situs
+berbeda.
+
+## v1: otakudesu.blog
+
+`ani-id-cli-v1` adalah sumber asli, mengambil data dari
+[otakudesu.blog](https://otakudesu.blog). Versi ini dipertahankan untuk
+kompatibilitas dengan tautan dan riwayat lama.
+
+```sh
+ani-id-cli-v1 one piece
+ani-id-cli-v1 -d -e 1 "kimi no na wa"
+ani-id-cli-v1 -c
+ani-id-cli-v1 --debug -e 1 naruto
+```
+
+Pasang di samping launcher default:
+
+```sh
+cp ani-id-cli-v1 ~/.local/bin/ani-id-cli-v1
+chmod +x ~/.local/bin/ani-id-cli-v1
+```
+
+Riwayatnya tetap memakai path lama `~/.local/state/ani-id-cli/history`, jadi
+progres tontonan dari instalasi sebelumnya tidak hilang.
 
 ## v2: nimegami.id
 
@@ -342,7 +404,7 @@ ani-id-cli-v2 -c
 ani-id-cli-v2 --debug -e 1 "boruto"
 ```
 
-Pasang di samping v1:
+Pasang di samping launcher default:
 
 ```sh
 cp ani-id-cli-v2 ~/.local/bin/ani-id-cli-v2
@@ -371,7 +433,7 @@ ani-id-cli-v3 -c
 ani-id-cli-v3 --debug -e 1 naruto
 ```
 
-Pasang di samping v1 dan v2:
+Pasang di samping launcher default dan versi lainnya:
 
 ```sh
 cp ani-id-cli-v3 ~/.local/bin/ani-id-cli-v3
@@ -392,7 +454,7 @@ HLS; kalau `ffmpeg` juga tidak ada, CLI memberi petunjuk instalasi.
 
 ## v4: mirainime.com
 
-`ani-id-cli-v4` adalah sumber keempat, mengambil data dari
+`ani-id-cli-v4` adalah sumber keempat dan **default** yang dijalankan launcher, mengambil data dari
 [mirainime.com](https://mirainime.com). Alur dan opsinya sama. Pencarian
 memakai endpoint JSON live-search situs, dan daftar episode diambil per
 halaman dari API JSON yang sama dengan player webnya.
@@ -405,7 +467,7 @@ ani-id-cli-v4 -c
 ani-id-cli-v4 --debug -e 1 naruto
 ```
 
-Pasang di samping v1, v2, dan v3:
+Pasang di samping launcher default dan versi lainnya:
 
 ```sh
 cp ani-id-cli-v4 ~/.local/bin/ani-id-cli-v4

@@ -38,8 +38,9 @@ Build `.deb`:
 sh packaging/debian/build-deb.sh 0.2.0
 ```
 
-Hasilnya di `dist/ani-id-cli_0.2.0_all.deb`. Skrip memakai `dpkg-deb` kalau
-tersedia; kalau tidak, arsip `.deb` dibangun dengan `ar` + `tar`.
+Hasilnya di `dist/ani-id-cli_0.2.0_all.deb`. Paket berisi launcher `ani-id-cli`
+dan keempat sumber (`ani-id-cli-v1` sampai `ani-id-cli-v4`). Skrip memakai
+`dpkg-deb` kalau tersedia; kalau tidak, arsip `.deb` dibangun dengan `ar` + `tar`.
 
 Workflow `.github/workflows/release.yml` otomatis menjalankan tes dan
 mengunggah `.deb` ke GitHub Release setiap kali release dipublikasikan.

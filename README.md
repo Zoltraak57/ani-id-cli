@@ -21,7 +21,9 @@ Inspired by <a href="https://github.com/pystardust/ani-cli">ani-cli</a>
 </p>
 
 <h3 align="center">
-A shell CLI to search, stream, and download Indonesian-subtitled anime from <a href="https://otakudesu.blog">Otakudesu</a>.
+A shell CLI to search, stream, and download Indonesian-subtitled anime.
+<code>ani-id-cli</code> runs the recommended source,
+<a href="https://mirainime.com">mirainime.com</a>.
 </h3>
 
 <h1 align="center">
@@ -40,6 +42,8 @@ Showcase
 - [Update](#update)
 - [Dependencies](#dependencies)
 - [Usage](#usage)
+- [Default source](#default-source)
+- [v1: otakudesu.blog](#v1-otakudesublog)
 - [v2: nimegami.id](#v2-nimegamiid)
 - [v3: anime-indo.lol](#v3-anime-indolol)
 - [v4: mirainime.com](#v4-mirainimecom)
@@ -135,9 +139,13 @@ Then install the CLI from source:
 git clone https://github.com/Zoltraak57/ani-id-cli.git
 cd ani-id-cli
 mkdir -p ~/.local/bin
-cp ani-id-cli ~/.local/bin/ani-id-cli
-chmod +x ~/.local/bin/ani-id-cli
+cp ani-id-cli ani-id-cli-v4 ~/.local/bin/
+chmod +x ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v4
 ```
+
+`ani-id-cli` is the launcher and `ani-id-cli-v4` is the recommended source it
+runs. Install `ani-id-cli-v1`, `ani-id-cli-v2`, or `ani-id-cli-v3` too if you
+want the other catalogues.
 
 Make sure `~/.local/bin` is on your `PATH`.
 
@@ -159,6 +167,7 @@ Install the CLI:
 git clone https://github.com/Zoltraak57/ani-id-cli.git
 cd ani-id-cli
 install -Dm755 ani-id-cli "$PREFIX/bin/ani-id-cli"
+install -Dm755 ani-id-cli-v4 "$PREFIX/bin/ani-id-cli-v4"
 ```
 
 On Android 14, `termux-am` is required so the `am` command can launch other
@@ -210,9 +219,13 @@ Good for other distros or if you want the latest version. Install the
 git clone https://github.com/Zoltraak57/ani-id-cli.git
 cd ani-id-cli
 mkdir -p ~/.local/bin
-cp ani-id-cli ~/.local/bin/ani-id-cli
-chmod +x ~/.local/bin/ani-id-cli
+cp ani-id-cli ani-id-cli-v4 ~/.local/bin/
+chmod +x ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v4
 ```
+
+`ani-id-cli` is the launcher and `ani-id-cli-v4` is the recommended source it
+runs. Install `ani-id-cli-v1`, `ani-id-cli-v2`, or `ani-id-cli-v3` too if you
+want the other catalogues.
 
 Make sure `~/.local/bin` is on your `PATH`.
 
@@ -235,13 +248,17 @@ Make sure `~/.local/bin` is on your `PATH`.
 - Manual:
 
   ```sh
-  rm -f ~/.local/bin/ani-id-cli
+  rm -f ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v1 \
+        ~/.local/bin/ani-id-cli-v2 ~/.local/bin/ani-id-cli-v3 \
+        ~/.local/bin/ani-id-cli-v4
   ```
 
 - Termux:
 
   ```sh
-  rm -f "$PREFIX/bin/ani-id-cli"
+  rm -f "$PREFIX/bin/ani-id-cli" "$PREFIX/bin/ani-id-cli-v1" \
+        "$PREFIX/bin/ani-id-cli-v2" "$PREFIX/bin/ani-id-cli-v3" \
+        "$PREFIX/bin/ani-id-cli-v4"
   ```
 
 Remove the watch history:
@@ -264,9 +281,11 @@ ani-id-cli -U
 remote version is newer. The download is checked for a valid shebang, the
 `ani-id-cli` header, and `sh -n` syntax before it is installed.
 
-The same flag updates v2, v3, and v4 from their own files:
+`ani-id-cli -U` updates the default source (v4). Every version can also update
+itself from its own file:
 
 ```sh
+ani-id-cli-v1 -U
 ani-id-cli-v2 -U
 ani-id-cli-v3 -U
 ani-id-cli-v4 -U
@@ -320,15 +339,57 @@ After an episode plays, the menu offers `next`, `replay`, `previous`,
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `ANI_ID_BASE` | `https://otakudesu.blog` | Source domain |
+| `ANI_ID_BASE` | source's own domain | Override the source domain (`https://mirainime.com` for the default v4) |
+| `ANI_ID_DEFAULT` | `v4` | Source used by the `ani-id-cli` launcher (`v1`–`v4`) |
 | `ANI_ID_PLAYER` | `mpv` then `vlc` | Player |
 | `ANI_ID_PLAYER_FLAGS` | empty | Extra player arguments |
 | `ANI_ID_QUALITY` | `best` | Default quality |
 | `ANI_ID_DOWNLOAD_DIR` | `.` | Download folder |
-| `ANI_ID_HIST_DIR` | `~/.local/state/ani-id-cli` | History folder |
+| `ANI_ID_HIST_DIR` | per version | History folder (e.g. `~/.local/state/ani-id-cli-v4`) |
 | `ANI_ID_MENU` | `fzf` | Menu program |
 | `ANI_ID_CURL` | `curl` | curl binary |
 | `ANI_ID_UPDATE_URL` | GitHub raw `main` | Script URL used by `-U` |
+
+## Default source
+
+`ani-id-cli` is a small launcher. It runs the recommended source, currently
+**v4 (mirainime.com)**, and forwards every flag to it. All versions can be
+installed side by side and keep separate history.
+
+```sh
+ani-id-cli one piece                     # v4, the default
+ani-id-cli-v3 one piece                  # anime-indo.lol
+ANI_ID_DEFAULT=v3 ani-id-cli one piece   # same, through the launcher
+```
+
+v4 is the default because in testing it had the widest catalogue, complete
+paged episode lists (One Piece reaches episode 1180), live JSON search, and both
+HLS and per-quality mp4 mirrors. If the default site is down or a title is
+missing, try `ani-id-cli-v1`, `ani-id-cli-v2`, or `ani-id-cli-v3`; each one
+scrapes a different site.
+
+## v1: otakudesu.blog
+
+`ani-id-cli-v1` is the original source, scraping
+[otakudesu.blog](https://otakudesu.blog). It is kept for compatibility with
+older links and history.
+
+```sh
+ani-id-cli-v1 one piece
+ani-id-cli-v1 -d -e 1 "kimi no na wa"
+ani-id-cli-v1 -c
+ani-id-cli-v1 --debug -e 1 naruto
+```
+
+Install it next to the default launcher:
+
+```sh
+cp ani-id-cli-v1 ~/.local/bin/ani-id-cli-v1
+chmod +x ~/.local/bin/ani-id-cli-v1
+```
+
+History keeps the original `~/.local/state/ani-id-cli/history` path, so watch
+progress from older installs is not lost.
 
 ## v2: nimegami.id
 
@@ -345,7 +406,7 @@ ani-id-cli-v2 -c
 ani-id-cli-v2 --debug -e 1 "boruto"
 ```
 
-Install it next to v1:
+Install it next to the default launcher:
 
 ```sh
 cp ani-id-cli-v2 ~/.local/bin/ani-id-cli-v2
@@ -374,7 +435,7 @@ ani-id-cli-v3 -c
 ani-id-cli-v3 --debug -e 1 naruto
 ```
 
-Install it next to v1 and v2:
+Install it next to the default launcher and the other versions:
 
 ```sh
 cp ani-id-cli-v3 ~/.local/bin/ani-id-cli-v3
@@ -395,7 +456,7 @@ stream; a missing `ffmpeg` is reported with an install hint.
 
 ## v4: mirainime.com
 
-`ani-id-cli-v4` is the fourth source, scraping
+`ani-id-cli-v4` is the fourth source and the **default** the launcher runs, scraping
 [mirainime.com](https://mirainime.com). Same flow and the same flags. Search
 uses the site's live-search JSON endpoint, and episode lists are paged from the
 same JSON API the web player uses.
@@ -408,7 +469,7 @@ ani-id-cli-v4 -c
 ani-id-cli-v4 --debug -e 1 naruto
 ```
 
-Install it next to v1, v2, and v3:
+Install it next to the default launcher and the other versions:
 
 ```sh
 cp ani-id-cli-v4 ~/.local/bin/ani-id-cli-v4

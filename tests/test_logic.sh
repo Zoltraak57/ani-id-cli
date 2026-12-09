@@ -32,7 +32,7 @@ assert_eq "0" "$(quality_matches 'https://cdn.example/x_720p.mp4' '720p'; echo $
 assert_eq "1" "$(quality_matches 'https://cdn.example/x_720p.mp4' '480p'; echo $?)" "quality_matches rejects a different quality"
 assert_eq "0" "$(quality_matches 'https://rr.example/videoplayback?id=1' '480p'; echo $?)" "quality_matches trusts URLs without a quality token"
 
-assert_eq "https://otakudesu.blog" "$(ANI_ID_BASE='https://otakudesu.blog/' ANI_ID_CLI_LIB=1 sh -c '. ../ani-id-cli; printf "%s" "$base_url"')" "base_url drops a trailing slash"
+assert_eq "https://otakudesu.blog" "$(ANI_ID_BASE='https://otakudesu.blog/' ANI_ID_CLI_LIB=1 sh -c '. ../ani-id-cli-v1; printf "%s" "$base_url"')" "base_url drops a trailing slash"
 
 assert_eq "3" "$(next_after 2 "$_eps")" "next_after returns the next episode"
 assert_eq "5" "$(next_after 5 "$_eps")" "next_after keeps the last episode instead of wrapping"

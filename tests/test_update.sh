@@ -16,7 +16,7 @@ _copy="$_tmp_update/ani-id-cli"
 _remote="$_tmp_update/remote.sh"
 
 # Fake a newer release published upstream.
-cp ../ani-id-cli "$_copy"
+cp ../ani-id-cli-v1 "$_copy"
 chmod 755 "$_copy"
 printf '#!/bin/sh\n# ani-id-cli - test release\nversion_number="9.9.9"\n# otakudesu\n:\n' >"$_remote"
 
@@ -30,7 +30,7 @@ assert_eq "0" "$( [ -x "$_copy" ]; echo $?)" \
     "self_update keeps the script executable"
 
 # The same version is a no-op.
-cp ../ani-id-cli "$_copy"
+cp ../ani-id-cli-v1 "$_copy"
 printf '#!/bin/sh\n# ani-id-cli - test release\nversion_number="%s"\n# otakudesu\n:\n' \
     "$version_number" >"$_remote"
 _out="$(self_update "$_copy" 2>&1)"
@@ -50,7 +50,7 @@ assert_eq "$version_number" \
     "self_update does not touch the script after a bad download"
 
 # Updating through a symlink must replace the target and keep the link.
-cp ../ani-id-cli "$_copy"
+cp ../ani-id-cli-v1 "$_copy"
 printf '#!/bin/sh\n# ani-id-cli - test release\nversion_number="9.9.9"\n# otakudesu\n:\n' >"$_remote"
 ln -s "$_copy" "$_tmp_update/link"
 self_update "$_tmp_update/link" >/dev/null 2>&1
