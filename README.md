@@ -74,6 +74,10 @@ ani-id-cli-v3 "anime title"   # anime-indo.lol
 ani-id-cli-v4 "anime title"   # mirainime.com
 ```
 
+Catalogues differ between sources. If the anime you are looking for is missing,
+or its episode list is incomplete, check the other versions — the title may be
+available there.
+
 Then open an [issue](https://github.com/Zoltraak57/ani-id-cli/issues) with the
 `--debug` output and the name of the failing episode.
 

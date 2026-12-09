@@ -71,6 +71,10 @@ ani-id-cli-v3 "judul anime"   # anime-indo.lol
 ani-id-cli-v4 "judul anime"   # mirainime.com
 ```
 
+Katalog tiap sumber berbeda. Kalau anime yang dicari tidak ada, atau daftar
+episodenya tidak lengkap, cek versi lainnya — judul itu mungkin tersedia di
+sana.
+
 Lalu buka [issue](https://github.com/Zoltraak57/ani-id-cli/issues) dengan
 output `--debug` dan nama episode yang gagal.
 
