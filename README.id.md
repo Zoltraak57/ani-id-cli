@@ -61,6 +61,16 @@ Kalau masih bermasalah, pastikan sudah versi terbaru:
 git pull
 ```
 
+Kalau versi default tetap tidak bisa memutar apa pun, situs sumbernya mungkin
+sedang down atau diblokir. Setiap versi mengambil data dari situs berbeda, jadi
+coba versi lainnya:
+
+```sh
+ani-id-cli-v2 "judul anime"   # nimegami.id
+ani-id-cli-v3 "judul anime"   # anime-indo.lol
+ani-id-cli-v4 "judul anime"   # mirainime.com
+```
+
 Lalu buka [issue](https://github.com/Zoltraak57/ani-id-cli/issues) dengan
 output `--debug` dan nama episode yang gagal.
 

@@ -65,6 +65,15 @@ If it still fails, make sure you are on the latest version:
 git pull
 ```
 
+If the default version still cannot play anything, the source site may be down
+or blocked. Every version scrapes a different site, so try another one:
+
+```sh
+ani-id-cli-v2 "anime title"   # nimegami.id
+ani-id-cli-v3 "anime title"   # anime-indo.lol
+ani-id-cli-v4 "anime title"   # mirainime.com
+```
+
 Then open an [issue](https://github.com/Zoltraak57/ani-id-cli/issues) with the
 `--debug` output and the name of the failing episode.
 
