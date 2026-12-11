@@ -61,6 +61,16 @@ t() {
         id:err_version) printf '%s' 'Versi tidak dikenal' ;;
         en:err_no_source) printf '%s' 'Source files are not next to install.sh. Run it from the repository checkout.' ;;
         id:err_no_source) printf '%s' 'File sumber tidak ada di samping install.sh. Jalankan dari folder repo.' ;;
+        en:err_download) printf '%s' 'Could not download' ;;
+        id:err_download) printf '%s' 'Gagal mengunduh' ;;
+        en:err_temp) printf '%s' 'Could not create a temporary folder' ;;
+        id:err_temp) printf '%s' 'Gagal membuat folder sementara' ;;
+        en:dep_missing) printf '%s' 'Missing dependency:' ;;
+        id:dep_missing) printf '%s' 'Dependensi belum ada:' ;;
+        en:dep_optional) printf '%s' 'Optional tool:' ;;
+        id:dep_optional) printf '%s' 'Alat opsional:' ;;
+        en:dep_hint) printf '%s' 'Install it with your package manager.' ;;
+        id:dep_hint) printf '%s' 'Pasang dengan package manager kamu.' ;;
         en:err_install) printf '%s' 'Could not install' ;;
         id:err_install) printf '%s' 'Gagal memasang' ;;
         en:err_verify) printf '%s' 'Installed script failed its version check' ;;
@@ -126,6 +136,51 @@ choose_version() {
             choose_version
             ;;
     esac
+}
+
+dep_hint() {
+    _dep_name="$1"
+    if command -v apt-get >/dev/null 2>&1; then
+        printf '  sudo apt install %s\n' "$_dep_name" >&2
+    elif command -v pacman >/dev/null 2>&1; then
+        printf '  sudo pacman -S %s\n' "$_dep_name" >&2
+    elif command -v dnf >/dev/null 2>&1; then
+        printf '  sudo dnf install %s\n' "$_dep_name" >&2
+    elif command -v brew >/dev/null 2>&1; then
+        printf '  brew install %s\n' "$_dep_name" >&2
+    elif command -v pkg >/dev/null 2>&1; then
+        printf '  pkg install %s\n' "$_dep_name" >&2
+    else
+        printf '  %s %s\n' "$(t dep_hint)" "$_dep_name" >&2
+    fi
+}
+
+check_deps() {
+    if ! command -v curl >/dev/null 2>&1; then
+        printf '%s curl\n' "$(t dep_missing)" >&2
+        dep_hint curl
+    fi
+    if ! command -v fzf >/dev/null 2>&1 &&
+        ! command -v rofi >/dev/null 2>&1 &&
+        ! command -v dmenu >/dev/null 2>&1; then
+        printf '%s fzf (or rofi/dmenu)\n' "$(t dep_missing)" >&2
+        dep_hint fzf
+    fi
+    case "${PREFIX:-}" in
+        /data/data/com.termux/*) ;;
+        *)
+            if ! command -v mpv >/dev/null 2>&1 &&
+                ! command -v vlc >/dev/null 2>&1; then
+                printf '%s mpv (or vlc)\n' "$(t dep_missing)" >&2
+                dep_hint mpv
+            fi
+            ;;
+    esac
+    if ! command -v yt-dlp >/dev/null 2>&1; then
+        printf '%s yt-dlp\n' "$(t dep_optional)" >&2
+        dep_hint yt-dlp
+    fi
+    return 0
 }
 
 while [ $# -gt 0 ]; do
@@ -243,18 +298,6 @@ if [ -z "$prefix" ]; then
     exit 1
 fi
 
-src_dir=""
-if [ -f "$0" ]; then
-    _dir="$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd)" || _dir=""
-    if [ -n "$_dir" ] && [ -f "$_dir/ani-id-cli" ] && [ -f "$_dir/ani-id-cli-v4" ]; then
-        src_dir="$_dir"
-    fi
-fi
-if [ -z "$src_dir" ]; then
-    printf '%s\n' "$(t err_no_source)" >&2
-    exit 1
-fi
-
 case "$version" in
     all)
         files="ani-id-cli ani-id-cli-v1 ani-id-cli-v2 ani-id-cli-v3 ani-id-cli-v4"
@@ -267,6 +310,50 @@ case "$version" in
         default_write="$version"
         ;;
 esac
+
+_tmp_src=""
+cleanup() {
+    if [ -n "$_tmp_src" ]; then
+        rm -rf "$_tmp_src"
+    fi
+    return 0
+}
+trap cleanup EXIT HUP INT TERM
+
+src_dir=""
+if [ -f "$0" ]; then
+    _dir="$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd)" || _dir=""
+    if [ -n "$_dir" ] && [ -f "$_dir/ani-id-cli" ] && [ -f "$_dir/ani-id-cli-v4" ]; then
+        src_dir="$_dir"
+    fi
+fi
+
+if [ -z "$src_dir" ]; then
+    if ! command -v curl >/dev/null 2>&1; then
+        printf '%s curl\n' "$(t dep_missing)" >&2
+        exit 1
+    fi
+    _tmp_src="$(mktemp -d 2>/dev/null || mktemp -d -t ani-id-install-src)" || {
+        printf '%s\n' "$(t err_temp)" >&2
+        exit 1
+    }
+    for _file in $files; do
+        if ! curl -fsSL "$default_url/$_file" -o "$_tmp_src/$_file" 2>/dev/null; then
+            printf '%s: %s\n' "$(t err_download)" "$_file" >&2
+            exit 1
+        fi
+        if ! sh -n "$_tmp_src/$_file" 2>/dev/null ||
+            ! grep -q 'ani-id-cli' "$_tmp_src/$_file"; then
+            printf '%s: %s\n' "$(t err_download)" "$_file" >&2
+            exit 1
+        fi
+    done
+    src_dir="$_tmp_src"
+fi
+
+if [ "$check_deps" = 1 ]; then
+    check_deps
+fi
 
 if [ "$interactive" = 1 ] && [ "$assume_yes" = 0 ]; then
     _confirm_prompt="$(printf '%s %s %s %s? [Y/n]: ' \

@@ -160,3 +160,70 @@ assert_contains "Terpasang" "$_install_out" "install.id.sh forces Indonesian"
 assert_eq "v4" "$(cat "$_install_tmp/config/ani-id-cli/default")" \
     "install.id.sh still installs the requested source"
 _install_clean
+
+# Download mode: run install.sh alone against a file:// base.
+_install_new
+mkdir -p "$_install_tmp/alone"
+cp ../install.sh "$_install_tmp/alone/install.sh"
+_install_out="$(HOME="$_install_tmp/home" XDG_CONFIG_HOME="$_install_tmp/config" \
+    PATH="/usr/bin:/bin" ANI_ID_INSTALL_URL="file://$(cd .. && pwd)" \
+    sh "$_install_tmp/alone/install.sh" --prefix "$_install_tmp/bin" \
+    --version v4 --yes --no-deps --lang en </dev/null 2>&1)"
+assert_eq "yes" "$([ -x "$_install_tmp/bin/ani-id-cli-v4" ] && echo yes)" \
+    "download mode installs v4 from ANI_ID_INSTALL_URL"
+_install_clean
+
+# Failed download leaves no partial install.
+_install_new
+mkdir -p "$_install_tmp/alone" "$_install_tmp/empty"
+cp ../install.sh "$_install_tmp/alone/install.sh"
+_install_out="$(HOME="$_install_tmp/home" XDG_CONFIG_HOME="$_install_tmp/config" \
+    PATH="/usr/bin:/bin" ANI_ID_INSTALL_URL="file://$_install_tmp/empty" \
+    sh "$_install_tmp/alone/install.sh" --prefix "$_install_tmp/bin" \
+    --version v4 --yes --no-deps --lang en </dev/null 2>&1)"
+assert_eq "1" "$?" "a failed download exits non-zero"
+assert_eq "no" "$([ -e "$_install_tmp/bin/ani-id-cli" ] && echo yes || echo no)" \
+    "a failed download leaves no partial install"
+_install_clean
+
+# Missing fzf warns but installs; --no-deps silences the warning.
+_install_new
+mkdir -p "$_install_tmp/tools"
+for _c in sh install mkdir dirname basename mktemp sed grep tr head cat rm chmod cp readlink env; do
+    _p="$(command -v "$_c" 2>/dev/null)" && ln -s "$_p" "$_install_tmp/tools/$_c"
+done
+_install_out="$(HOME="$_install_tmp/home" XDG_CONFIG_HOME="$_install_tmp/config" \
+    PATH="$_install_tmp/tools" sh ../install.sh --prefix "$_install_tmp/bin" \
+    --version v4 --yes --lang en </dev/null 2>&1)"
+assert_eq "yes" "$([ -x "$_install_tmp/bin/ani-id-cli-v4" ] && echo yes)" \
+    "missing dependencies do not block installation"
+assert_contains "fzf" "$_install_out" "missing fzf produces a hint"
+_install_clean
+
+# --no-deps silences the dependency warnings.
+_install_new
+mkdir -p "$_install_tmp/tools"
+for _c in sh install mkdir dirname basename mktemp sed grep tr head cat rm chmod cp readlink env; do
+    _p="$(command -v "$_c" 2>/dev/null)" && ln -s "$_p" "$_install_tmp/tools/$_c"
+done
+_install_out="$(HOME="$_install_tmp/home" XDG_CONFIG_HOME="$_install_tmp/config" \
+    PATH="$_install_tmp/tools" sh ../install.sh --prefix "$_install_tmp/bin" \
+    --version v4 --yes --no-deps --lang en </dev/null 2>&1)"
+case "$_install_out" in
+    *fzf*) _no_deps_hint="yes" ;;
+    *) _no_deps_hint="no" ;;
+esac
+assert_eq "no" "$_no_deps_hint" "--no-deps skips dependency hints"
+_install_clean
+
+# Indonesian wrapper downloads install.sh when run alone.
+_install_new
+mkdir -p "$_install_tmp/alone"
+cp ../install.id.sh "$_install_tmp/alone/install.id.sh"
+_install_out="$(HOME="$_install_tmp/home" XDG_CONFIG_HOME="$_install_tmp/config" \
+    PATH="/usr/bin:/bin" ANI_ID_INSTALL_URL="file://$(cd .. && pwd)" \
+    sh "$_install_tmp/alone/install.id.sh" --prefix "$_install_tmp/bin" \
+    --version v4 --yes --no-deps </dev/null 2>&1)"
+assert_contains "Terpasang" "$_install_out" \
+    "install.id.sh keeps Indonesian when downloaded"
+_install_clean

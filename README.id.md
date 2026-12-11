@@ -84,6 +84,50 @@ output `--debug` dan nama episode yang gagal.
 
 ## Install
 
+### Quick install
+
+Linux, macOS, dan Termux. Perintah ini memasang launcher dan sumber
+rekomendasi, **v4 (mirainime.com)**:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Zoltraak57/ani-id-cli/main/install.id.sh | sh
+```
+
+Ingin memilih sumber lain? Jalankan installer secara lokal lalu pilih dari menu:
+
+```sh
+sh install.id.sh
+```
+
+```text
+  1) v4 - mirainime.com   (Rekomendasi)
+  2) v3 - anime-indo.lol
+  3) v2 - nimegami.id
+  4) v1 - otakudesu.blog
+  5) semua sumber (v1-v4)
+```
+
+Atau langsung sebutkan pilihannya:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Zoltraak57/ani-id-cli/main/install.sh | sh -s -- --version v3 --lang id
+```
+
+Installer menulis default pilihan ke `~/.config/ani-id-cli/default` dan
+launcher membacanya. `ANI_ID_DEFAULT` tetap menimpa nilainya.
+
+| Opsi | Default | Keterangan |
+| --- | --- | --- |
+| `--version v4\|v3\|v2\|v1\|all` | `v4` | Sumber yang dipasang (v4 rekomendasi) |
+| `--prefix DIR` | `~/.local/bin` | Folder instalasi |
+| `--lang en\|id` | locale | Bahasa installer |
+| `--yes` | mati | Lewati menu dan konfirmasi |
+| `--no-deps` | mati | Lewati pemeriksaan dependensi |
+| `--list` | | Tampilkan sumber |
+| `-h, --help` | | Bantuan |
+
+Untuk installer bahasa Inggris pakai `install.sh`.
+
 ### Tier 1: Linux, macOS, Android
 
 *Platform yang didukung dan diuji.*
@@ -338,6 +382,7 @@ Setelah memutar episode, tersedia menu `next`, `replay`, `previous`,
 | --- | --- | --- |
 | `ANI_ID_BASE` | domain masing-masing | Ganti domain sumber (`https://mirainime.com` untuk default v4) |
 | `ANI_ID_DEFAULT` | `v4` | Sumber yang dijalankan launcher `ani-id-cli` (`v1`–`v4`) |
+| `ANI_ID_CONFIG` | `~/.config/ani-id-cli/default` | File yang ditulis installer dan dibaca launcher |
 | `ANI_ID_PLAYER` | `mpv` lalu `vlc` | Player |
 | `ANI_ID_PLAYER_FLAGS` | kosong | Argumen tambahan untuk player |
 | `ANI_ID_QUALITY` | `best` | Kualitas default |

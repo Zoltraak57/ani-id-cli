@@ -87,6 +87,55 @@ Then open an [issue](https://github.com/Zoltraak57/ani-id-cli/issues) with the
 
 ## Install
 
+### Quick install
+
+Linux, macOS, and Termux. This installs the launcher and the recommended
+source, **v4 (mirainime.com)**:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Zoltraak57/ani-id-cli/main/install.sh | sh
+```
+
+To choose another source, run the installer locally and pick from the menu:
+
+```sh
+sh install.sh
+```
+
+```text
+  1) v4 - mirainime.com   (Recommended)
+  2) v3 - anime-indo.lol
+  3) v2 - nimegami.id
+  4) v1 - otakudesu.blog
+  5) all sources (v1-v4)
+```
+
+Or pass the choice directly:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Zoltraak57/ani-id-cli/main/install.sh | sh -s -- --version v3
+```
+
+The installer writes the chosen default to
+`~/.config/ani-id-cli/default`; the launcher reads it. `ANI_ID_DEFAULT`
+still overrides it.
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--version v4\|v3\|v2\|v1\|all` | `v4` | Source to install (v4 is recommended) |
+| `--prefix DIR` | `~/.local/bin` | Install directory |
+| `--lang en\|id` | locale | Installer language |
+| `--yes` | off | Skip the menu and confirmation |
+| `--no-deps` | off | Skip dependency checks |
+| `--list` | | List the sources |
+| `-h, --help` | | Help |
+
+For the Indonesian installer use `install.id.sh`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Zoltraak57/ani-id-cli/main/install.id.sh | sh
+```
+
 ### Tier 1: Linux, macOS, Android
 
 *Supported and tested platforms.*
@@ -341,6 +390,7 @@ After an episode plays, the menu offers `next`, `replay`, `previous`,
 | --- | --- | --- |
 | `ANI_ID_BASE` | source's own domain | Override the source domain (`https://mirainime.com` for the default v4) |
 | `ANI_ID_DEFAULT` | `v4` | Source used by the `ani-id-cli` launcher (`v1`–`v4`) |
+| `ANI_ID_CONFIG` | `~/.config/ani-id-cli/default` | File the installer writes and the launcher reads |
 | `ANI_ID_PLAYER` | `mpv` then `vlc` | Player |
 | `ANI_ID_PLAYER_FLAGS` | empty | Extra player arguments |
 | `ANI_ID_QUALITY` | `best` | Default quality |
