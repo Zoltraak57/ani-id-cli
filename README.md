@@ -285,10 +285,6 @@ Make sure `~/.local/bin` is on your `PATH`.
 
 - Arch/CachyOS:
 
-  ```sh
-  sudo pacman -R ani-id-cli
-  ```
-
 - Manual:
 
   ```sh
