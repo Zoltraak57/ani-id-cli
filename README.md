@@ -161,11 +161,6 @@ cd ani-id-cli/packaging/aur
 makepkg -si
 ```
 
-Once the package is published to the AUR, you can also use:
-
-```sh
-yay -S ani-id-cli
-```
 
 #### Other distros
 
