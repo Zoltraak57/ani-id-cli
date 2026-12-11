@@ -25,6 +25,26 @@ assert_eq "v4 one piece" "$(PATH="$_path" "$_tmp_default/launcher-link" one piec
 assert_eq "1" "$(ANI_ID_DEFAULT=v9 PATH="$_path" "$_tmp_default/ani-id-cli" 2>/dev/null; echo $?)" \
     "default launcher rejects an unknown version"
 
+# Config-file default, tested while the fake version scripts still exist.
+mkdir -p "$_tmp_default/config/ani-id-cli"
+printf 'v2\n' >"$_tmp_default/config/ani-id-cli/default"
+assert_eq "v2 one piece" \
+    "$(XDG_CONFIG_HOME="$_tmp_default/config" PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
+    "launcher reads the configured default source"
+assert_eq "v3 one piece" \
+    "$(ANI_ID_DEFAULT=v3 XDG_CONFIG_HOME="$_tmp_default/config" PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
+    "ANI_ID_DEFAULT overrides the configured default"
+
+printf 'nope\n' >"$_tmp_default/config/ani-id-cli/default"
+assert_eq "v4 one piece" \
+    "$(XDG_CONFIG_HOME="$_tmp_default/config" PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
+    "an invalid configured default falls back to v4"
+
+printf 'v3\n' >"$_tmp_default/custom-default"
+assert_eq "v3 one piece" \
+    "$(ANI_ID_CONFIG="$_tmp_default/custom-default" PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
+    "ANI_ID_CONFIG points at a custom default file"
+
 rm -f "$_tmp_default"/ani-id-cli-v*
 _err="$(ANI_ID_DEFAULT=v4 PATH="$_path" "$_tmp_default/ani-id-cli" 2>&1)"
 assert_eq "1" "$(ANI_ID_DEFAULT=v4 PATH="$_path" "$_tmp_default/ani-id-cli" >/dev/null 2>&1; echo $?)" \
