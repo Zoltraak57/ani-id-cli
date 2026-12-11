@@ -108,3 +108,55 @@ _lang_auto="$(LC_ALL= LC_MESSAGES= LANG=id_ID.UTF-8 PATH="/usr/bin:/bin" \
 assert_contains "Rekomendasi" "$_lang_auto" \
     "an Indonesian locale selects Indonesian automatically"
 _install_clean
+
+# Interactive menu: choose v2.
+_install_new
+_install_out="$(printf '3\ny\n' | HOME="$_install_tmp/home" \
+    XDG_CONFIG_HOME="$_install_tmp/config" PATH="/usr/bin:/bin" \
+    sh ../install.sh --prefix "$_install_tmp/bin" --no-deps --interactive --lang en 2>&1)"
+assert_eq "0" "$?" "interactive installer succeeds"
+assert_contains "Recommended" "$_install_out" "interactive menu marks v4 as Recommended"
+assert_eq "yes" "$([ -x "$_install_tmp/bin/ani-id-cli-v2" ] && echo yes)" \
+    "interactive menu installs the chosen v2"
+assert_eq "v2" "$(cat "$_install_tmp/config/ani-id-cli/default")" \
+    "interactive menu remembers v2"
+_install_clean
+
+# Interactive menu: Enter selects v4.
+_install_new
+_install_out="$(printf '\ny\n' | HOME="$_install_tmp/home" \
+    XDG_CONFIG_HOME="$_install_tmp/config" PATH="/usr/bin:/bin" \
+    sh ../install.sh --prefix "$_install_tmp/bin" --no-deps --interactive --lang en 2>&1)"
+assert_eq "yes" "$([ -x "$_install_tmp/bin/ani-id-cli-v4" ] && echo yes)" \
+    "Enter in the interactive menu installs v4"
+_install_clean
+
+# Invalid choice retries, then installs v2.
+_install_new
+_install_out="$(printf '9\n3\ny\n' | HOME="$_install_tmp/home" \
+    XDG_CONFIG_HOME="$_install_tmp/config" PATH="/usr/bin:/bin" \
+    sh ../install.sh --prefix "$_install_tmp/bin" --no-deps --interactive --lang en 2>&1)"
+assert_contains "Invalid choice" "$_install_out" \
+    "interactive menu rejects an invalid choice"
+assert_eq "yes" "$([ -x "$_install_tmp/bin/ani-id-cli-v2" ] && echo yes)" \
+    "interactive menu retries and installs v2"
+_install_clean
+
+# Declining the confirmation installs nothing.
+_install_new
+_install_out="$(printf '3\nn\n' | HOME="$_install_tmp/home" \
+    XDG_CONFIG_HOME="$_install_tmp/config" PATH="/usr/bin:/bin" \
+    sh ../install.sh --prefix "$_install_tmp/bin" --no-deps --interactive --lang en 2>&1)"
+assert_eq "no" "$([ -e "$_install_tmp/bin/ani-id-cli" ] && echo yes || echo no)" \
+    "declining the confirmation installs nothing"
+_install_clean
+
+# Indonesian wrapper.
+_install_new
+_install_out="$(HOME="$_install_tmp/home" XDG_CONFIG_HOME="$_install_tmp/config" \
+    PATH="/usr/bin:/bin" sh ../install.id.sh --prefix "$_install_tmp/bin" \
+    --version v4 --yes --no-deps 2>&1)"
+assert_contains "Terpasang" "$_install_out" "install.id.sh forces Indonesian"
+assert_eq "v4" "$(cat "$_install_tmp/config/ani-id-cli/default")" \
+    "install.id.sh still installs the requested source"
+_install_clean

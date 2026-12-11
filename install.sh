@@ -39,6 +39,20 @@ t() {
         id:help_help) printf '%s' '  -h, --help                Tampilkan bantuan ini' ;;
         en:list_recommended) printf '%s' '(Recommended)' ;;
         id:list_recommended) printf '%s' '(Rekomendasi)' ;;
+        en:menu_title) printf '%s' 'Select a source to install:' ;;
+        id:menu_title) printf '%s' 'Pilih sumber yang ingin dipasang:' ;;
+        en:menu_pick) printf '%s' 'Choice [1]: ' ;;
+        id:menu_pick) printf '%s' 'Pilihan [1]: ' ;;
+        en:menu_invalid) printf '%s' 'Invalid choice.' ;;
+        id:menu_invalid) printf '%s' 'Pilihan tidak valid.' ;;
+        en:menu_all) printf '%s' 'all sources (v1-v4)' ;;
+        id:menu_all) printf '%s' 'semua sumber (v1-v4)' ;;
+        en:confirm_install) printf '%s' 'Install' ;;
+        id:confirm_install) printf '%s' 'Pasang' ;;
+        en:confirm_to) printf '%s' 'to' ;;
+        id:confirm_to) printf '%s' 'ke' ;;
+        en:cancelled) printf '%s' 'Cancelled.' ;;
+        id:cancelled) printf '%s' 'Dibatalkan.' ;;
         en:err_unknown) printf '%s' 'Unknown option' ;;
         id:err_unknown) printf '%s' 'Opsi tidak dikenal' ;;
         en:err_lang) printf '%s' '--lang must be en or id' ;;
@@ -82,6 +96,36 @@ list_sources() {
     printf 'v3  anime-indo.lol\n'
     printf 'v2  nimegami.id\n'
     printf 'v1  otakudesu.blog\n'
+}
+
+ask() {
+    _ask_prompt="$1"
+    _ask_default="$2"
+    printf '%s' "$_ask_prompt" >&2
+    IFS= read -r _ask_answer || _ask_answer=""
+    [ -z "$_ask_answer" ] && _ask_answer="$_ask_default"
+    printf '%s' "$_ask_answer"
+}
+
+choose_version() {
+    printf '%s\n\n' "$(t menu_title)" >&2
+    printf '  1) v4 - mirainime.com   %s\n' "$(t list_recommended)" >&2
+    printf '  2) v3 - anime-indo.lol\n' >&2
+    printf '  3) v2 - nimegami.id\n' >&2
+    printf '  4) v1 - otakudesu.blog\n' >&2
+    printf '  5) %s\n\n' "$(t menu_all)" >&2
+    _choice="$(ask "$(t menu_pick)" 1)"
+    case "$_choice" in
+        1 | v4) version=v4 ;;
+        2 | v3) version=v3 ;;
+        3 | v2) version=v2 ;;
+        4 | v1) version=v1 ;;
+        5 | all) version=all ;;
+        *)
+            printf '%s\n' "$(t menu_invalid)" >&2
+            choose_version
+            ;;
+    esac
 }
 
 while [ $# -gt 0 ]; do
@@ -155,6 +199,19 @@ if [ "$want_list" = 1 ]; then
     exit 0
 fi
 
+interactive=0
+if [ "$assume_yes" = 0 ]; then
+    if [ "$want_interactive" = 1 ]; then
+        interactive=1
+    elif [ -t 0 ]; then
+        interactive=1
+    fi
+fi
+
+if [ -z "$version" ] && [ "$interactive" = 1 ]; then
+    choose_version
+fi
+
 if [ -z "$version" ]; then
     version=v4
 else
@@ -210,6 +267,18 @@ case "$version" in
         default_write="$version"
         ;;
 esac
+
+if [ "$interactive" = 1 ] && [ "$assume_yes" = 0 ]; then
+    _confirm_prompt="$(printf '%s %s %s %s? [Y/n]: ' \
+        "$(t confirm_install)" "$version" "$(t confirm_to)" "$prefix")"
+    _confirm="$(ask "$_confirm_prompt" y)"
+    case "$_confirm" in
+        n | N | no | NO | tidak | Tidak)
+            printf '%s\n' "$(t cancelled)" >&2
+            exit 0
+            ;;
+    esac
+fi
 
 mkdir -p "$prefix" || exit 1
 for _file in $files; do
