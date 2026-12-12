@@ -2,7 +2,7 @@
 # ani-id-cli — search, stream, and download anime from otakudesu.blog
 # POSIX sh; see README.md for dependencies and usage.
 
-version_number="0.3.1"
+version_number="0.3.2"
 update_url="${ANI_ID_UPDATE_URL:-https://raw.githubusercontent.com/Zoltraak57/ani-id-cli/main/ani-id-cli-v1}"
 
 base_url="${ANI_ID_BASE:-https://otakudesu.blog}"
@@ -539,7 +539,7 @@ load_episodes() {
 
 load_search() {
     if [ -z "$query" ]; then
-        printf '\033[1;31mSearch\033[0m \033[1;97mAnime\033[0m: ' >&2
+        printf '\033[1;97;41m Search \033[0m \033[1mAnime\033[0m: ' >&2
         read -r query
     fi
     query="$(normalize_query "$query")"
