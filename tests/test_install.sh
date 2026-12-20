@@ -216,7 +216,8 @@ esac
 assert_eq "no" "$_no_deps_hint" "--no-deps skips dependency hints"
 _install_clean
 
-# Indonesian wrapper downloads install.sh when run alone.
+# Indonesian installer works standalone when copied alone (full installer,
+# no longer downloads install.sh).
 _install_new
 mkdir -p "$_install_tmp/alone"
 cp ../install.id.sh "$_install_tmp/alone/install.id.sh"

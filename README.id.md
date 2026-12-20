@@ -21,7 +21,7 @@ Inspired by <a href="https://github.com/pystardust/ani-cli">ani-cli</a>
 <h3 align="center">
 CLI shell untuk mencari, streaming, dan mengunduh anime subtitle Indonesia.
 <code>ani-id-cli</code> menjalankan sumber rekomendasi,
-<a href="https://mirainime.com">mirainime.com</a>.
+<a href="https://otakudesu.show/">otakudesu.show</a>.
 </h3>
 
 <h1 align="center">
@@ -41,7 +41,7 @@ Showcase
 - [Dependensi](#dependensi)
 - [Penggunaan](#penggunaan)
 - [Sumber default](#sumber-default)
-- [v1: otakudesu.blog](#v1-otakudesublog)
+- [v1: otakudesu.show](#v1-otakudesushow)
 - [v2: nimegami.id](#v2-nimegamiid)
 - [v3: anime-indo.lol](#v3-anime-indolol)
 - [v4: mirainime.com](#v4-mirainimecom)
@@ -89,7 +89,7 @@ output `--debug` dan nama episode yang gagal.
 ### Quick install
 
 Linux, macOS, dan Termux. Perintah ini memasang launcher dan sumber
-rekomendasi, **v4 (mirainime.com)**:
+rekomendasi, **v1 (otakudesu.show)**:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Zoltraak57/ani-id-cli/main/install.id.sh | sh
@@ -102,17 +102,17 @@ sh install.id.sh
 ```
 
 ```text
-  1) v4 - mirainime.com   (Rekomendasi)
-  2) v3 - anime-indo.lol
-  3) v2 - nimegami.id
-  4) v1 - otakudesu.blog
+  1) v1 - otakudesu.show   (Rekomendasi)
+  2) v2 - nimegami.id
+  3) v3 - anime-indo.lol
+  4) v4 - mirainime.com
   5) semua sumber (v1-v4)
 ```
 
 Atau langsung sebutkan pilihannya:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Zoltraak57/ani-id-cli/main/install.sh | sh -s -- --version v3 --lang id
+curl -fsSL https://raw.githubusercontent.com/Zoltraak57/ani-id-cli/main/install.id.sh | sh -s -- --version v3
 ```
 
 Installer menulis default pilihan ke `~/.config/ani-id-cli/default` dan
@@ -120,7 +120,7 @@ launcher membacanya. `ANI_ID_DEFAULT` tetap menimpa nilainya.
 
 | Opsi | Default | Keterangan |
 | --- | --- | --- |
-| `--version v4\|v3\|v2\|v1\|all` | `v4` | Sumber yang dipasang (v4 rekomendasi) |
+| `--version v1\|v2\|v3\|v4\|all` | `v1` | Sumber yang dipasang (v1 direkomendasikan) |
 | `--prefix DIR` | `~/.local/bin` | Folder instalasi |
 | `--lang en\|id` | locale | Bahasa installer |
 | `--yes` | mati | Lewati menu dan konfirmasi |
@@ -182,13 +182,13 @@ Lalu install CLI dari source:
 git clone https://github.com/Zoltraak57/ani-id-cli.git
 cd ani-id-cli
 mkdir -p ~/.local/bin
-cp ani-id-cli ani-id-cli-v4 ~/.local/bin/
-chmod +x ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v4
+cp ani-id-cli ani-id-cli-v1 ~/.local/bin/
+chmod +x ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v1
 ```
 
-`ani-id-cli` adalah launcher dan `ani-id-cli-v4` adalah sumber rekomendasi yang
-dijalankannya. Pasang juga `ani-id-cli-v1`, `ani-id-cli-v2`, atau
-`ani-id-cli-v3` kalau ingin katalog lainnya.
+`ani-id-cli` adalah launcher dan `ani-id-cli-v1` adalah sumber rekomendasi yang
+dijalankannya. Pasang juga `ani-id-cli-v2`, `ani-id-cli-v3`, atau
+`ani-id-cli-v4` kalau ingin katalog lainnya.
 
 Pastikan `~/.local/bin` ada di `PATH`.
 
@@ -210,7 +210,7 @@ Install CLI:
 git clone https://github.com/Zoltraak57/ani-id-cli.git
 cd ani-id-cli
 install -Dm755 ani-id-cli "$PREFIX/bin/ani-id-cli"
-install -Dm755 ani-id-cli-v4 "$PREFIX/bin/ani-id-cli-v4"
+install -Dm755 ani-id-cli-v1 "$PREFIX/bin/ani-id-cli-v1"
 ```
 
 Di Android 14, `termux-am` wajib dipasang supaya perintah `am` bisa membuka
@@ -262,13 +262,13 @@ Cocok untuk distro lain atau kalau ingin versi terbaru. Install dulu
 git clone https://github.com/Zoltraak57/ani-id-cli.git
 cd ani-id-cli
 mkdir -p ~/.local/bin
-cp ani-id-cli ani-id-cli-v4 ~/.local/bin/
-chmod +x ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v4
+cp ani-id-cli ani-id-cli-v1 ~/.local/bin/
+chmod +x ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v1
 ```
 
-`ani-id-cli` adalah launcher dan `ani-id-cli-v4` adalah sumber rekomendasi yang
-dijalankannya. Pasang juga `ani-id-cli-v1`, `ani-id-cli-v2`, atau
-`ani-id-cli-v3` kalau ingin katalog lainnya.
+`ani-id-cli` adalah launcher dan `ani-id-cli-v1` adalah sumber rekomendasi yang
+dijalankannya. Pasang juga `ani-id-cli-v2`, `ani-id-cli-v3`, atau
+`ani-id-cli-v4` kalau ingin katalog lainnya.
 
 Pastikan `~/.local/bin` ada di `PATH`.
 
@@ -324,7 +324,7 @@ ani-id-cli -U
 kalau versi remote lebih baru. Hasil unduhan diperiksa shebang, header
 `ani-id-cli`, dan sintaks `sh -n` sebelum dipasang.
 
-`ani-id-cli -U` memperbarui sumber default (v4). Tiap versi juga bisa
+`ani-id-cli -U` memperbarui sumber default (v1). Tiap versi juga bisa
 memperbarui dirinya dari filenya sendiri:
 
 ```sh
@@ -382,14 +382,14 @@ Setelah memutar episode, tersedia menu `next`, `replay`, `previous`,
 
 | Variabel | Default | Keterangan |
 | --- | --- | --- |
-| `ANI_ID_BASE` | domain masing-masing | Ganti domain sumber (`https://mirainime.com` untuk default v4) |
-| `ANI_ID_DEFAULT` | `v4` | Sumber yang dijalankan launcher `ani-id-cli` (`v1`–`v4`) |
+| `ANI_ID_BASE` | domain masing-masing | Ganti domain sumber (`https://otakudesu.show/` untuk default v1) |
+| `ANI_ID_DEFAULT` | `v1` | Sumber yang dijalankan launcher `ani-id-cli` (`v1`–`v4`) |
 | `ANI_ID_CONFIG` | `~/.config/ani-id-cli/default` | File yang ditulis installer dan dibaca launcher |
 | `ANI_ID_PLAYER` | `mpv` lalu `vlc` | Player |
 | `ANI_ID_PLAYER_FLAGS` | kosong | Argumen tambahan untuk player |
 | `ANI_ID_QUALITY` | `best` | Kualitas default |
 | `ANI_ID_DOWNLOAD_DIR` | `.` | Folder unduhan |
-| `ANI_ID_HIST_DIR` | per versi | Folder riwayat (mis. `~/.local/state/ani-id-cli-v4`) |
+| `ANI_ID_HIST_DIR` | per versi | Folder riwayat (mis. `~/.local/state/ani-id-cli-v1`) |
 | `ANI_ID_MENU` | `fzf` | Program menu |
 | `ANI_ID_CURL` | `curl` | Binary curl |
 | `ANI_ID_UPDATE_URL` | GitHub raw `main` | URL skrip untuk `-U` |
@@ -397,26 +397,25 @@ Setelah memutar episode, tersedia menu `next`, `replay`, `previous`,
 ## Sumber default
 
 `ani-id-cli` adalah launcher kecil. Ia menjalankan sumber rekomendasi, saat ini
-**v4 (mirainime.com)**, dan meneruskan semua opsi ke sana. Semua versi bisa
+**v1 (otakudesu.show)**, dan meneruskan semua opsi ke sana. Semua versi bisa
 dipasang berdampingan dan menyimpan riwayat masing-masing.
 
 ```sh
-ani-id-cli one piece                     # v4, default
+ani-id-cli one piece                     # v1, default
 ani-id-cli-v3 one piece                  # anime-indo.lol
 ANI_ID_DEFAULT=v3 ani-id-cli one piece   # sama, lewat launcher
 ```
 
-v4 dipilih jadi default karena saat pengujian katalognya paling luas, daftar
-episodenya lengkap dan berhalaman (One Piece sampai episode 1180), pencariannya
-memakai JSON, serta menyediakan HLS dan mirror mp4 per kualitas. Kalau situs
-default sedang down atau judulnya tidak ada, coba `ani-id-cli-v1`,
-`ani-id-cli-v2`, atau `ani-id-cli-v3`; masing-masing mengambil dari situs
-berbeda.
+v1 dipilih jadi default karena otakudesu.show adalah sumber yang paling lama
+berjalan dan punya katalog back-catalogue paling dalam dengan tautan episode
+yang stabil. Kalau situs default sedang down atau judulnya tidak ada, coba
+`ani-id-cli-v2`, `ani-id-cli-v3`, atau `ani-id-cli-v4`; masing-masing mengambil
+dari situs berbeda.
 
-## v1: otakudesu.blog
+## v1: otakudesu.show
 
 `ani-id-cli-v1` adalah sumber asli, mengambil data dari
-[otakudesu.blog](https://otakudesu.blog). Versi ini dipertahankan untuk
+[otakudesu.show](https://otakudesu.show). Versi ini dipertahankan untuk
 kompatibilitas dengan tautan dan riwayat lama.
 
 ```sh
@@ -501,7 +500,7 @@ HLS; kalau `ffmpeg` juga tidak ada, CLI memberi petunjuk instalasi.
 
 ## v4: mirainime.com
 
-`ani-id-cli-v4` adalah sumber keempat dan **default** yang dijalankan launcher, mengambil data dari
+`ani-id-cli-v4` adalah sumber keempat, mengambil data dari
 [mirainime.com](https://mirainime.com). Alur dan opsinya sama. Pencarian
 memakai endpoint JSON live-search situs, dan daftar episode diambil per
 halaman dari API JSON yang sama dengan player webnya.
@@ -578,6 +577,6 @@ MIT. Lihat [LICENSE](LICENSE).
 ## Disclaimer
 
 Proyek ini hanya alat bantu klien. Tidak ada video yang di-host di sini.
-Seluruh konten berasal dari otakudesu.blog, nimegami.id, anime-indo.lol, dan
+Seluruh konten berasal dari otakudesu.show, nimegami.id, anime-indo.lol, dan
 pihak ketiga; gunakan dengan bijak dan patuhi hukum yang berlaku di wilayah
 Anda.
