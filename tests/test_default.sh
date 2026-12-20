@@ -1,4 +1,4 @@
-# ani-id-cli default launcher tests: v4 is the default source.
+# ani-id-cli default launcher tests: v1 is the default source.
 # Each fake version prints its own name so the selected script is visible.
 # PATH is trimmed so an installed ani-id-cli-vN cannot leak into these tests.
 
@@ -11,15 +11,15 @@ for _v in 1 2 3 4; do
 done
 
 _path="/usr/bin:/bin"
-assert_eq "v4 one piece" "$(PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
-    "default launcher runs v4 by default"
+assert_eq "v1 one piece" "$(PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
+    "default launcher runs v1 by default"
 assert_eq "v3 one piece" "$(ANI_ID_DEFAULT=v3 PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
     "default launcher accepts a vN override"
 assert_eq "v2 one piece" "$(ANI_ID_DEFAULT=2 PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
     "default launcher accepts a numeric override"
 
 ln -s "$_tmp_default/ani-id-cli" "$_tmp_default/launcher-link"
-assert_eq "v4 one piece" "$(PATH="$_path" "$_tmp_default/launcher-link" one piece)" \
+assert_eq "v1 one piece" "$(PATH="$_path" "$_tmp_default/launcher-link" one piece)" \
     "default launcher follows a symlink to find its siblings"
 
 assert_eq "1" "$(ANI_ID_DEFAULT=v9 PATH="$_path" "$_tmp_default/ani-id-cli" 2>/dev/null; echo $?)" \
@@ -36,9 +36,9 @@ assert_eq "v3 one piece" \
     "ANI_ID_DEFAULT overrides the configured default"
 
 printf 'nope\n' >"$_tmp_default/config/ani-id-cli/default"
-assert_eq "v4 one piece" \
+assert_eq "v1 one piece" \
     "$(XDG_CONFIG_HOME="$_tmp_default/config" PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
-    "an invalid configured default falls back to v4"
+    "an invalid configured default falls back to v1"
 
 printf 'v3\n' >"$_tmp_default/custom-default"
 assert_eq "v3 one piece" \
@@ -46,10 +46,10 @@ assert_eq "v3 one piece" \
     "ANI_ID_CONFIG points at a custom default file"
 
 rm -f "$_tmp_default"/ani-id-cli-v*
-_err="$(ANI_ID_DEFAULT=v4 PATH="$_path" "$_tmp_default/ani-id-cli" 2>&1)"
-assert_eq "1" "$(ANI_ID_DEFAULT=v4 PATH="$_path" "$_tmp_default/ani-id-cli" >/dev/null 2>&1; echo $?)" \
+_err="$(ANI_ID_DEFAULT=v1 PATH="$_path" "$_tmp_default/ani-id-cli" 2>&1)"
+assert_eq "1" "$(ANI_ID_DEFAULT=v1 PATH="$_path" "$_tmp_default/ani-id-cli" >/dev/null 2>&1; echo $?)" \
     "default launcher fails when the chosen version is missing"
-assert_contains "ani-id-cli-v4 is not installed" "$_err" \
+assert_contains "ani-id-cli-v1 is not installed" "$_err" \
     "default launcher explains which version is missing"
 
 rm -rf "$_tmp_default"

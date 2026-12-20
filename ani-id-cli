@@ -1,10 +1,10 @@
 #!/bin/sh
 # ani-id-cli — default launcher for the recommended source version.
 #
-# The recommended version is v4 (mirainime.com). The launcher reads its
+# The recommended version is v1 (otakudesu.show). The launcher reads its
 # default from ANI_ID_DEFAULT, then the config file
 # ${ANI_ID_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/ani-id-cli/default},
-# then v4. Install ani-id-cli-v4 next to this script, or pick another source
+# then v1. Install ani-id-cli-v1 next to this script, or pick another source
 # with ANI_ID_DEFAULT=v1|v2|v3|v4.
 # Each ani-id-cli-vN script still works on its own and has its own -U and
 # history directory.
@@ -20,7 +20,7 @@ if [ -z "$default_version" ]; then
         esac
     fi
 fi
-default_version="${default_version:-v4}"
+default_version="${default_version:-v1}"
 case "$default_version" in
     [1-4]) default_version="v$default_version" ;;
     v[1-4]) ;;

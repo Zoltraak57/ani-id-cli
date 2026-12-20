@@ -8,11 +8,11 @@ assert_eq "download" "$(android_player_for download)" "android_player_for leaves
 
 _old_referer=$referer
 _old_agent=$user_agent
-referer="https://otakudesu.blog/"
+referer="https://otakudesu.show/"
 user_agent="TestAgent/1.0"
 _tmp_conf=$(mktemp -d)
 android_mpv_config_write "$_tmp_conf"
-assert_eq "referrer=https://otakudesu.blog/
+assert_eq "referrer=https://otakudesu.show/
 user-agent=TestAgent/1.0" "$(cat "$_tmp_conf/mpv.config.mp4")" "android_mpv_config_write writes referrer and user-agent"
 rm -rf "$_tmp_conf"
 referer=$_old_referer

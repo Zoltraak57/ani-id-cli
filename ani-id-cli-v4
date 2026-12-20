@@ -95,6 +95,22 @@ parse_stream_token() {
     sed -nE 's/.*streamToken: "([^"]+)".*/\1/p' | head -n 1
 }
 
+# window.b2PlayerOptions carries the protected stream info on the new embed page.
+# streamTokens.exp + streamTokens.sigs[<ep>] build the X-Stream-Token value.
+parse_player_options() {
+    sed -nE '/window\.b2PlayerOptions = /{s/.*window\.b2PlayerOptions = //; s/};$//;p}' | head -n 1
+}
+
+# exp.sigs[<ep>] from the embedded player options.
+stream_sig() {
+    _ep="$1"
+    grep -oE "\"$_ep\":\"[^\"]+\"" | head -n 1 | cut -d'"' -f4
+}
+
+stream_exp() {
+    grep -oE '"exp":[0-9]+' | head -n 1 | grep -oE '[0-9]+'
+}
+
 # stream JSON: the HLS playlist and the per-resolution mp4 mirrors.
 parse_hls_url() {
     sed -nE 's/.*"hls_url":"([^"]*)".*/\1/p' | head -n 1 | json_unescape
@@ -372,8 +388,9 @@ EOF
 }
 
 # Resolve an episode to a direct stream. mirainime protects /json with a
-# cookie-bound header token; the embed page hands out both. HLS is the single
-# "auto" stream, while gdrive_sources carry 720p/480p/360p mp4 mirrors.
+# cookie-bound X-Stream-Token built from window.b2PlayerOptions
+# (streamTokens.exp + streamTokens.sigs[<ep>]). HLS is the single "auto"
+# stream, while stream_urls/gdrive_sources carry 720p/480p/360p mp4 mirrors.
 resolve_video() {
     _ep_url="$1"
     _want_q="${2:-best}"
@@ -394,15 +411,15 @@ resolve_video() {
         rm -f "$_jar"
         return 1
     fi
-    _jurl="$(printf '%s' "$_epage" | parse_json_url)"
-    _tok="$(printf '%s' "$_epage" | parse_stream_token)"
-    if [ -z "$_jurl" ] || [ -z "$_tok" ]; then
-        rm -f "$_jar"
-        return 1
-    fi
+    _opts="$(printf '%s' "$_epage" | parse_player_options)"
+    [ -n "$_opts" ] || { rm -f "$_jar"; return 1; }
+    _sig="$(printf '%s' "$_opts" | stream_sig "$_num")"
+    _exp="$(printf '%s' "$_opts" | stream_exp)"
+    [ -n "$_sig" ] && [ -n "$_exp" ] || { rm -f "$_jar"; return 1; }
+    _tok="$_exp.$_sig"
     _json="$("$curl_exe" -fsSL --max-time 25 -A "$user_agent" -b "$_jar" -e "$_embed" \
-        -H 'Accept: application/json' -H 'X-Requested-With: XMLHttpRequest' \
-        -H "X-Stream-Token: $_tok" "$_jurl" 2>/dev/null)" || _json=""
+        -H 'Accept: application/json' -H "X-Stream-Token: $_tok" \
+        "$base_url/anime/$_slug/episode/$_num/json?preflight=1" 2>/dev/null)" || _json=""
     rm -f "$_jar"
     [ -n "$_json" ] || return 1
 

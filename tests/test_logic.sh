@@ -18,10 +18,10 @@ assert_eq "1" "$(expand_range 0 "$_eps")" "expand_range 0 means first"
 _tmp_hist=$(mktemp -d)
 hist_dir="$_tmp_hist"
 histfile="$_tmp_hist/history"
-history_set "https://otakudesu.blog/anime/x/" "X" "2"
-assert_eq "2" "$(history_get "https://otakudesu.blog/anime/x/")" "history_get returns the stored episode"
-history_set "https://otakudesu.blog/anime/x/" "X" "3"
-assert_eq "3" "$(history_get "https://otakudesu.blog/anime/x/")" "history_set replaces an existing row"
+history_set "https://otakudesu.show/anime/x/" "X" "2"
+assert_eq "2" "$(history_get "https://otakudesu.show/anime/x/")" "history_get returns the stored episode"
+history_set "https://otakudesu.show/anime/x/" "X" "3"
+assert_eq "3" "$(history_get "https://otakudesu.show/anime/x/")" "history_set replaces an existing row"
 assert_eq "1" "$(wc -l <"$histfile" | tr -d '[:space:]')" "history_set keeps one row per anime"
 rm -rf "$_tmp_hist"
 
@@ -32,7 +32,7 @@ assert_eq "0" "$(quality_matches 'https://cdn.example/x_720p.mp4' '720p'; echo $
 assert_eq "1" "$(quality_matches 'https://cdn.example/x_720p.mp4' '480p'; echo $?)" "quality_matches rejects a different quality"
 assert_eq "0" "$(quality_matches 'https://rr.example/videoplayback?id=1' '480p'; echo $?)" "quality_matches trusts URLs without a quality token"
 
-assert_eq "https://otakudesu.blog" "$(ANI_ID_BASE='https://otakudesu.blog/' ANI_ID_CLI_LIB=1 sh -c '. ../ani-id-cli-v1; printf "%s" "$base_url"')" "base_url drops a trailing slash"
+assert_eq "https://otakudesu.show" "$(ANI_ID_BASE='https://otakudesu.show/' ANI_ID_CLI_LIB=1 sh -c '. ../ani-id-cli-v1; printf "%s" "$base_url"')" "base_url drops a trailing slash"
 
 assert_eq "3" "$(next_after 2 "$_eps")" "next_after returns the next episode"
 assert_eq "5" "$(next_after 5 "$_eps")" "next_after keeps the last episode instead of wrapping"
@@ -44,13 +44,13 @@ assert_eq "Kimi no Na wa" "$(normalize_query '  Kimi no Na wa  ')" "normalize_qu
 
 _nth_menu=$(mktemp)
 ( menu() { cat >"$_nth_menu"; return 1; }
-  printf '1\thttps://otakudesu.blog/episode/a-1/\n2\thttps://otakudesu.blog/episode/a-2/\n' | nth "Select episode: " 1 ) >/dev/null 2>&1
+  printf '1\thttps://otakudesu.show/episode/a-1/\n2\thttps://otakudesu.show/episode/a-2/\n' | nth "Select episode: " 1 ) >/dev/null 2>&1
 assert_eq "$(printf ' 1) 1\n 2) 2')" "$(cat "$_nth_menu")" "nth hides the URL column from the episode menu"
 rm -f "$_nth_menu"
 
-assert_eq "$(printf '2\thttps://otakudesu.blog/episode/a-2/')" \
+assert_eq "$(printf '2\thttps://otakudesu.show/episode/a-2/')" \
     "$( ( menu() { sed -n '2p'; }
-         printf '1\thttps://otakudesu.blog/episode/a-1/\n2\thttps://otakudesu.blog/episode/a-2/\n' | nth "Select episode: " 1 ) )" \
+         printf '1\thttps://otakudesu.show/episode/a-1/\n2\thttps://otakudesu.show/episode/a-2/\n' | nth "Select episode: " 1 ) )" \
     "nth still returns the full line for the chosen entry"
 
 assert_eq "$(printf 'https://x/1\tOne Piece')" \
