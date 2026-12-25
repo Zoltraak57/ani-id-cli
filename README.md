@@ -15,7 +15,7 @@
 </p>
 
 <p align=center>
-<b>English</b> · <a href="README.id.md">Bahasa Indonesia</a>
+<b>English</b> · <a href="README.id.md">🇮🇩Bahasa Indonesia</a>
 </p>
 
 <p align=center>
