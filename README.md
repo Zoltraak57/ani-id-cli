@@ -25,7 +25,7 @@ Inspired by <a href="https://github.com/pystardust/ani-cli">ani-cli</a>
 <h3 align="center">
 A shell CLI to search, stream, and download Indonesian-subtitled anime.
 <code>ani-id-cli</code> runs the recommended source,
-<a href="https://otakudesu.show/">otakudesu.show</a>.
+<a href="https://otakudesu.host/">otakudesu.host</a>.
 </h3>
 
 <h1 align="center">
