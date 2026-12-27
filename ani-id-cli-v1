@@ -2,7 +2,7 @@
 # ani-id-cli — search, stream, and download anime from otakudesu.show
 # POSIX sh; see README.md for dependencies and usage.
 
-version_number="0.3.3"
+version_number="0.3.4"
 update_url="${ANI_ID_UPDATE_URL:-https://raw.githubusercontent.com/Zoltraak57/ani-id-cli/main/ani-id-cli-v1}"
 
 base_url="${ANI_ID_BASE:-https://otakudesu.host/}"
