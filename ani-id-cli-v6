@@ -51,8 +51,8 @@ json_unescape() {
 }
 
 # search results: /anime/<slug><TAB>title
-# /search/live returns a flat JSON array. Split it on "},{" and pull the url
-# and title fields of every record.
+# /api/search/ returns {"results":[{"slug","title",...}]}. Split records on
+# "},{" and pull the slug and title of every entry.
 parse_search() {
     tr -d '\r' |
         tr '\n' ' ' |
@@ -60,14 +60,11 @@ parse_search() {
 {/g' |
         while IFS= read -r _rec || [ -n "$_rec" ]; do
             [ -z "$_rec" ] && continue
-            _u="$(printf '%s' "$_rec" | sed -nE 's/.*"url":"([^"]*)".*/\1/p' | head -n 1 | json_unescape)"
+            _s="$(printf '%s' "$_rec" | sed -nE 's/.*"slug":"([^"]*)".*/\1/p' | head -n 1 | json_unescape)"
             _t="$(printf '%s' "$_rec" | sed -nE 's/.*"title":"(([^"\\]|\\.)*)".*/\1/p' | head -n 1 | json_unescape)"
-            case "$_u" in
-                *"/anime/"*) ;;
-                *) continue ;;
-            esac
-            _u="${_u#"$base_url"}"
-            printf '%s\t%s\n' "$_u" "$_t"
+            [ -z "$_s" ] && continue
+            [ -z "$_t" ] && continue
+            printf '/anime/%s/\t%s\n' "$_s" "$_t"
         done |
         awk -F '\t' 'NF >= 2 && !seen[$1]++'
 }
@@ -308,7 +305,8 @@ video_ok() {
 
 search() {
     "$curl_exe" -fsSL --max-time 20 -A "$user_agent" -e "$referer" \
-        -G "$base_url/search/live" --data-urlencode "q=$1" || return 1
+        -G "$base_url/api/search/" --data-urlencode "q=$1" \
+        --data-urlencode "limit=20" || return 1
 }
 
 # UI
