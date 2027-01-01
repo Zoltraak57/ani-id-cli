@@ -25,3 +25,11 @@ assert_contains "/api/search/" "$(cat "$_fake_search_log")" "v6 search uses the 
 assert_contains "q=black clover" "$(cat "$_fake_search_log")" "v6 search sends the query"
 assert_contains "limit=20" "$(cat "$_fake_search_log")" "v6 search caps results at 20"
 rm -f "$_fake_search_log" "$_fixtures/../fake-search-curl"
+
+_parsed_eps="$(cat "$_fixtures/sokuja_anime.html" | parse_episodes)"
+assert_eq "$(printf '1\t/black-clover-season-2-episode-1-subtitle-indonesia/\n3\t/black-clover-season-2-episode-3-subtitle-indonesia/\n10\t/black-clover-season-2-episode-10-subtitle-indonesia/')" \
+    "$_parsed_eps" "v6 parse_episodes unescapes RSC, sorts numerically, dedupes, skips episode 0"
+_episode_maps="$_parsed_eps"
+assert_eq "/black-clover-season-2-episode-3-subtitle-indonesia/" "$(episode_urls 3)" \
+    "v6 episode_urls finds an episode path"
+assert_eq "" "$(episode_urls 9)" "v6 episode_urls returns nothing for an unknown episode"

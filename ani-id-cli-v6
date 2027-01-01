@@ -70,16 +70,25 @@ parse_search() {
 }
 
 # episode list: episode<TAB>path, ascending.
-# Links come from the anime page and from the paginated JSON endpoint
-# /anime/<slug>/episodes?page=N. Only links for $1 (the current slug) are
-# kept, so recommendations on the page are ignored.
+# The anime page embeds the full episode list as escaped RSC JSON inside
+# script tags; unescape the quotes and read slug/episodeNumber records.
 parse_episodes() {
-    _slug="$1"
     tr -d '\r' |
-        sed 's|\\/|/|g' |
-        grep -oE '/anime/[^/"]+/episode/[0-9]+' |
-        awk -F '/' -v s="$_slug" '$3 == s { print ($5 + 0) "\t" $0 }' |
-        awk -F '\t' '!seen[$1]++' |
+        sed 's/\\"/"/g' |
+        tr '\n' ' ' |
+        sed 's/},{/},\
+{/g' |
+        while IFS= read -r _rec || [ -n "$_rec" ]; do
+            [ -z "$_rec" ] && continue
+            _slug="$(printf '%s' "$_rec" | sed -nE 's/.*"slug":"([^"]+)".*/\1/p' | head -n 1)"
+            _num="$(printf '%s' "$_rec" | sed -nE 's/.*"episodeNumber":([0-9]+).*/\1/p' | head -n 1)"
+            case "$_num" in
+                '' | 0 | 0*) continue ;;
+            esac
+            [ -z "$_slug" ] && continue
+            printf '%s\t/%s/\n' "$_num" "$_slug"
+        done |
+        awk -F '\t' 'NF >= 2 && !seen[$2]++' |
         sort -n
 }
 
@@ -542,33 +551,10 @@ play_all() {
 
 # SELECTION
 
-# Load every episode of $anime_url. The anime page carries the first batch;
-# later batches come from /anime/<slug>/episodes?page=N as JSON.
+# Load every episode of $anime_url from the anime page RSC payload.
 load_episode_list() {
-    _slug="$(episode_slug "$anime_url")"
-    [ -n "$_slug" ] || return 1
     _page="$(fetch "$anime_url")" || return 1
-    _episode_maps="$(printf '%s' "$_page" | parse_episodes "$_slug")"
-    _page_n=2
-    while [ "$_page_n" -le 500 ]; do
-        _json="$(fetch_json "$base_url/anime/$_slug/episodes?page=$_page_n&sort=asc")" || break
-        [ -n "$_json" ] || break
-        _more="$(printf '%s' "$_json" | parse_episodes "$_slug")"
-        [ -n "$_more" ] && _episode_maps="$_episode_maps
-$_more"
-        _next="$(printf '%s' "$_json" | sed -nE 's/.*"next_page":([0-9]+|null).*/\1/p' | head -n 1)"
-        case "$_next" in
-            null) break ;;
-            '')
-                # No pagination metadata: keep going while pages add episodes.
-                [ -n "$_more" ] || break
-                _page_n=$((_page_n + 1))
-                ;;
-            *) _page_n="$_next" ;;
-        esac
-    done
-    _episode_maps="$(printf '%s\n' "$_episode_maps" |
-        awk -F '\t' 'NF >= 2 && !seen[$1]++' | sort -n)"
+    _episode_maps="$(printf '%s' "$_page" | parse_episodes)"
     [ -n "$_episode_maps" ] || return 1
     _ep_list="$(printf '%s\n' "$_episode_maps" | cut -f1 | sort -n -u)"
 }
