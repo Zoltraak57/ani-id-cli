@@ -33,3 +33,80 @@ _episode_maps="$_parsed_eps"
 assert_eq "/black-clover-season-2-episode-3-subtitle-indonesia/" "$(episode_urls 3)" \
     "v6 episode_urls finds an episode path"
 assert_eq "" "$(episode_urls 9)" "v6 episode_urls returns nothing for an unknown episode"
+
+assert_eq "10951" "$(cat "$_fixtures/sokuja_episode.html" | parse_episode_id)" \
+    "v6 parse_episode_id reads episodeId from RSC"
+
+_mirrors="$(cat "$_fixtures/sokuja_mirrors.json" | parse_mirrors)"
+assert_eq "$(printf '480\thttps://storages.sokuja.uk/2026-fall/clover-s2/ep3-480p.mp4\n720\thttps://storages.sokuja.uk/2026-fall/clover-s2/ep3-720p.mp4\n1080\thttps://storages.sokuja.uk/2026-fall/clover-s2/ep3-1080p.mp4')" \
+    "$_mirrors" "v6 parse_mirrors reads mp4 mirrors and heights"
+assert_eq "1080" "$(printf '%s\n' "$_mirrors" | pick_height 9999)" \
+    "v6 pick_height picks highest for best"
+assert_eq "480" "$(printf '%s\n' "$_mirrors" | pick_height 600)" \
+    "v6 pick_height falls back to nearest lower"
+assert_eq "1080" "$(printf '%s\n' "$_mirrors" | pick_height 360)" \
+    "v6 pick_height falls back to highest when nothing lower"
+
+_host_groups="$(cat "$_fixtures/sokuja_mirrors.json" | parse_host_groups)"
+assert_eq "$(printf 'ww.opqrstuvwxyz.uk\nyoutube.jantan.net\nstorages.sokuja.id')" \
+    "$(host_fallbacks storages.sokuja.uk)" "v6 host_fallbacks lists other hosts in group"
+assert_eq "global.gyebcnc.uk" "$(host_fallbacks global.nontony.uk)" \
+    "v6 host_fallbacks works for second group"
+assert_eq "" "$(host_fallbacks unknown.example)" \
+    "v6 host_fallbacks ignores hosts outside groups"
+assert_eq "$(printf 'https://storages.sokuja.uk/2026-fall/clover-s2/ep3-720p.mp4\nhttps://ww.opqrstuvwxyz.uk/2026-fall/clover-s2/ep3-720p.mp4\nhttps://youtube.jantan.net/2026-fall/clover-s2/ep3-720p.mp4\nhttps://storages.sokuja.id/2026-fall/clover-s2/ep3-720p.mp4')" \
+    "$(mirror_url_candidates https://storages.sokuja.uk/2026-fall/clover-s2/ep3-720p.mp4)" \
+    "v6 mirror_url_candidates swaps host inside the same group"
+assert_eq "https://unknown.example/a/b.mp4" \
+    "$(mirror_url_candidates https://unknown.example/a/b.mp4)" \
+    "v6 mirror_url_candidates keeps unknown host URL only"
+
+_tmp_v6="$(mktemp -d 2>/dev/null || mktemp -d -t ani-id-v6-resolve)"
+_fake_curl="$_tmp_v6/fake-curl"
+_fake_log="$_tmp_v6/curl.log"
+cat >"$_fake_curl" <<EOF
+#!/bin/sh
+printf '%s\n' "\$*" >>"$_fake_log"
+for _a in "\$@"; do _last="\$_a"; done
+case "\$_last" in
+    *"/api/video-mirrors/"*) cat "$PWD/$_fixtures/sokuja_mirrors.json" ;;
+    *) cat "$PWD/$_fixtures/sokuja_episode.html" ;;
+esac
+EOF
+chmod 755 "$_fake_curl"
+curl_exe="$_fake_curl"
+
+video_ok() { return 0; }
+assert_eq "https://storages.sokuja.uk/2026-fall/clover-s2/ep3-1080p.mp4" \
+    "$(resolve_video /black-clover-season-2-episode-3-subtitle-indonesia/ best)" \
+    "v6 resolve_video picks best mirror by default"
+assert_contains "/api/video-mirrors/?e=10951" "$(cat "$_fake_log")" \
+    "v6 resolve_video calls mirrors API with episodeId"
+
+video_ok() { case "$1" in *storages.sokuja.uk*) return 1 ;; *ww.opqrstuvwxyz.uk*) return 0 ;; *) return 1 ;; esac; }
+assert_eq "https://ww.opqrstuvwxyz.uk/2026-fall/clover-s2/ep3-1080p.mp4" \
+    "$(resolve_video /black-clover-season-2-episode-3-subtitle-indonesia/ best)" \
+    "v6 resolve_video falls back to alternate host in same group"
+
+video_ok() { case "$1" in *1080p*) return 1 ;; *) return 0 ;; esac; }
+_q_out="$(resolve_video /black-clover-season-2-episode-3-subtitle-indonesia/ 1080p 2>"$_tmp_v6/q.err")"
+assert_eq "https://storages.sokuja.uk/2026-fall/clover-s2/ep3-720p.mp4" \
+    "$_q_out" "v6 resolve_video falls back to lower height when requested is unavailable"
+assert_contains "1080p not available, using 720p" "$(cat "$_tmp_v6/q.err")" \
+    "v6 resolve_video warns when requested quality is unavailable"
+
+cat >"$_tmp_v6/empty-curl" <<EOF
+#!/bin/sh
+cat <<'JSON'
+{"mirrors":[],"videoHostFallbackGroups":[]}
+JSON
+EOF
+chmod 755 "$_tmp_v6/empty-curl"
+curl_exe="$_tmp_v6/empty-curl"
+video_ok() { return 1; }
+_empty_out="$(resolve_video /black-clover-season-2-episode-3-subtitle-indonesia/ best 2>/dev/null)"
+_empty_rc=$?
+assert_eq "1" "$_empty_rc" "v6 resolve_video fails when mirrors are empty"
+assert_eq "" "$_empty_out" "v6 resolve_video prints no URL for empty mirrors"
+curl_exe="$_saved_curl"
+rm -rf "$_tmp_v6"

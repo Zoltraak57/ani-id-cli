@@ -92,66 +92,113 @@ parse_episodes() {
         sort -n
 }
 
-# /embed/<slug>/<n> carries the protected JSON endpoint and its token.
-parse_json_url() {
-    sed -nE 's/.*jsonUrl: "([^"]+)".*/\1/p' | head -n 1 | json_unescape
+# Episode page RSC carries the numeric episodeId used by the mirrors API.
+parse_episode_id() {
+    tr -d '\r' |
+        sed 's/\\"/"/g' |
+        grep -oE '"episodeId":[0-9]+' |
+        head -n 1 |
+        cut -d: -f2
 }
 
-parse_stream_token() {
-    sed -nE 's/.*streamToken: "([^"]+)".*/\1/p' | head -n 1
-}
-
-# window.b2PlayerOptions carries the protected stream info on the new embed page.
-# streamTokens.exp + streamTokens.sigs[<ep>] build the X-Stream-Token value.
-parse_player_options() {
-    sed -nE '/window\.b2PlayerOptions = /{s/.*window\.b2PlayerOptions = //; s/};$//;p}' | head -n 1
-}
-
-# exp.sigs[<ep>] from the embedded player options.
-stream_sig() {
-    _ep="$1"
-    grep -oE "\"$_ep\":\"[^\"]+\"" | head -n 1 | cut -d'"' -f4
-}
-
-stream_exp() {
-    grep -oE '"exp":[0-9]+' | head -n 1 | grep -oE '[0-9]+'
-}
-
-# stream JSON: the HLS playlist and the per-resolution mp4 mirrors.
-parse_hls_url() {
-    sed -nE 's/.*"hls_url":"([^"]*)".*/\1/p' | head -n 1 | json_unescape
-}
-
-parse_gdrive_sources() {
+# mirrors JSON: <height><TAB><embedUrl> for playable mp4/raw entries.
+parse_mirrors() {
     tr -d '\r' |
         tr '\n' ' ' |
-        sed 's/},{"resolution":"/}\
-{"resolution":"/g' |
-        while IFS= read -r _src || [ -n "$_src" ]; do
-            _h="$(printf '%s' "$_src" | sed -nE 's/.*"resolution":"([0-9]+)p".*/\1/p' | head -n 1)"
+        sed 's/},{/}\
+{/g' |
+        while IFS= read -r _rec || [ -n "$_rec" ]; do
+            [ -z "$_rec" ] && continue
+            _type="$(printf '%s' "$_rec" | sed -nE 's/.*"embedType":"([^"]*)".*/\1/p' | head -n 1)"
+            case "$_type" in
+                mp4 | raw) ;;
+                *) continue ;;
+            esac
+            _h="$(printf '%s' "$_rec" | sed -nE 's/.*"quality":"([0-9]+)p".*/\1/p' | head -n 1)"
             [ -z "$_h" ] && continue
-            printf '%s' "$_src" |
-                grep -oE '"url":"[^"]+"' |
-                sed -E 's/^"url":"//; s/"$//' |
-                json_unescape |
-                while IFS= read -r _u; do
-                    [ -n "$_u" ] && printf '%s\t%s\n' "$_h" "$_u"
-                done
+            _u="$(printf '%s' "$_rec" | sed -nE 's/.*"embedUrl":"(([^"\\]|\\.)*)".*/\1/p' | head -n 1 | json_unescape)"
+            [ -z "$_u" ] && continue
+            printf '%s\t%s\n' "$_h" "$_u"
         done
 }
 
-# Choose the closest resolution: exact, then the nearest lower, then highest.
-gdrive_height() {
+# videoHostFallbackGroups: <host><TAB><other-host> ordered pairs per group.
+parse_host_groups() {
+    _pg="$(tr -d '\r' | tr '\n' ' ')"
+    case "$_pg" in
+        *'"videoHostFallbackGroups"'*) ;;
+        *) return 0 ;;
+    esac
+    _pg="$(printf '%s' "$_pg" | sed 's/.*"videoHostFallbackGroups":\[//')"
+    _pg="$(printf '%s' "$_pg" | sed 's/\]\].*//')"
+    _pg="$(printf '%s' "$_pg" | sed 's/\],\[/]\
+[/g')"
+    while IFS= read -r _grp; do
+        [ -z "$_grp" ] && continue
+        _hosts="$(printf '%s' "$_grp" | grep -oE '"[^"]*"' |
+            sed 's/^"//; s/"$//' | awk 'NF && !seen[$0]++')"
+        [ -z "$_hosts" ] && continue
+        printf '%s\n' "$_hosts" | while IFS= read -r _h; do
+            printf '%s\n' "$_hosts" | while IFS= read -r _o; do
+                [ "$_h" = "$_o" ] && continue
+                printf '%s\t%s\n' "$_h" "$_o"
+            done
+        done
+    done <<EOF
+$_pg
+EOF
+}
+
+host_fallbacks() {
+    [ -n "${_host_groups:-}" ] || return 0
+    printf '%s\n' "$_host_groups" |
+        awk -F '\t' -v h="$1" '$1 == h && $2 != "" { print $2 }' |
+        awk '!seen[$0]++'
+}
+
+# Original URL followed by the same URL with its host swapped to each host in
+# the same fallback group.
+mirror_url_candidates() {
+    _url="$1"
+    printf '%s\n' "$_url"
+    case "$_url" in
+        *://*) ;;
+        *) return 0 ;;
+    esac
+    _scheme="${_url%%://*}"
+    _rest="${_url#*://}"
+    case "$_rest" in
+        */*)
+            _host="${_rest%%/*}"
+            _path="/${_rest#*/}"
+            ;;
+        *)
+            _host="$_rest"
+            _path=""
+            ;;
+    esac
+    host_fallbacks "$_host" | while IFS= read -r _alt; do
+        [ -z "$_alt" ] && continue
+        printf '%s://%s%s\n' "$_scheme" "$_alt" "$_path"
+    done
+}
+
+# Choose the closest resolution: exact, then nearest lower, then highest.
+pick_height() {
     awk -F '\t' -v h="$1" '
         { hh = $1 + 0
           if (hh == h && exact == "") exact = hh
           if (hh <= h && hh > low) low = hh
           if (hh > high) high = hh }
-        END { if (exact != "") print exact; else if (low != "") print low; else print high }
+        END {
+            if (exact != "") print exact
+            else if (low != "") print low
+            else if (high != "") print high
+        }
     '
 }
 
-gdrive_urls_at() {
+mirror_urls_at() {
     awk -F '\t' -v h="$1" '$1 + 0 == h { print $2 }'
 }
 
@@ -369,99 +416,83 @@ episode_urls() {
         awk '!seen[$0]++'
 }
 
-# slug/number from an episode path or URL.
-episode_slug() {
-    printf '%s\n' "${1#*/anime/}" | sed -E 's|/episode/.*||'
-}
-
-episode_number() {
-    printf '%s\n' "$1" | sed -nE 's|.*/episode/([0-9]+).*|\1|p' | head -n 1
-}
-
-# Play one signed mp4 at the chosen height, primary mirror first.
-try_gdrive() {
-    _gh="$1"
-    _gsrc="$2"
-    while IFS= read -r _gu; do
-        [ -z "$_gu" ] && continue
-        if video_ok "$_gu"; then
-            printf '%s\n' "$_gu"
+# Try all candidate mirrors at the given height, original host first.
+try_mirrors() {
+    _th="$1"
+    _tsrc="$2"
+    _cands="$(printf '%s\n' "$_tsrc" | mirror_urls_at "$_th" |
+        while IFS= read -r _mu; do
+            [ -z "$_mu" ] && continue
+            mirror_url_candidates "$_mu"
+        done |
+        awk 'NF && !seen[$0]++')"
+    [ -n "$_cands" ] || return 1
+    while IFS= read -r _cu; do
+        [ -z "$_cu" ] && continue
+        if video_ok "$_cu"; then
+            printf '%s\n' "$_cu"
             return 0
         fi
     done <<EOF
-$(printf '%s\n' "$_gsrc" | gdrive_urls_at "$_gh")
+$_cands
 EOF
     return 1
 }
 
-# Resolve an episode to a direct stream. mirainime protects /json with a
-# cookie-bound X-Stream-Token built from window.b2PlayerOptions
-# (streamTokens.exp + streamTokens.sigs[<ep>]). HLS is the single "auto"
-# stream, while stream_urls/gdrive_sources carry 720p/480p/360p mp4 mirrors.
+# Resolve an episode to a direct mp4 URL: read the episode page for its
+# episodeId, fetch the mirrors API, then pick a playable mirror by quality
+# with host fallback inside the same fallback group.
 resolve_video() {
-    _ep_url="$1"
+    _ep_path="$1"
     _want_q="${2:-best}"
-    case "$_ep_url" in
-        http*) _full_url="$_ep_url" ;;
-        *) _full_url="$base_url$_ep_url" ;;
+    case "$_ep_path" in
+        http*) _ep_url="$_ep_path" ;;
+        *) _ep_url="$base_url$_ep_path" ;;
     esac
-    _slug="$(episode_slug "$_full_url")"
-    _num="$(episode_number "$_full_url")"
-    [ -n "$_slug" ] && [ -n "$_num" ] || return 1
-
-    _embed="$base_url/embed/$_slug/$_num"
-    _jar="$(mktemp 2>/dev/null || mktemp -t ani-id-v6)"
-    [ -n "$_jar" ] || return 1
-    _epage="$("$curl_exe" -fsSL --max-time 20 -A "$user_agent" -e "$referer" \
-        -c "$_jar" "$_embed" 2>/dev/null)" || _epage=""
-    if [ -z "$_epage" ]; then
-        rm -f "$_jar"
-        return 1
-    fi
-    _opts="$(printf '%s' "$_epage" | parse_player_options)"
-    [ -n "$_opts" ] || { rm -f "$_jar"; return 1; }
-    _sig="$(printf '%s' "$_opts" | stream_sig "$_num")"
-    _exp="$(printf '%s' "$_opts" | stream_exp)"
-    [ -n "$_sig" ] && [ -n "$_exp" ] || { rm -f "$_jar"; return 1; }
-    _tok="$_exp.$_sig"
-    _json="$("$curl_exe" -fsSL --max-time 25 -A "$user_agent" -b "$_jar" -e "$_embed" \
-        -H 'Accept: application/json' -H "X-Stream-Token: $_tok" \
-        "$base_url/anime/$_slug/episode/$_num/json?preflight=1" 2>/dev/null)" || _json=""
-    rm -f "$_jar"
+    _page="$(fetch "$_ep_url")" || return 1
+    _ep_id="$(printf '%s' "$_page" | parse_episode_id)"
+    [ -n "$_ep_id" ] || return 1
+    _json="$(fetch_json "$base_url/api/video-mirrors/?e=$_ep_id")" || return 1
     [ -n "$_json" ] || return 1
-
-    _hls="$(printf '%s' "$_json" | parse_hls_url)"
-    _sources="$(printf '%s' "$_json" | parse_gdrive_sources)"
+    _sources="$(printf '%s' "$_json" | parse_mirrors)"
+    _host_groups="$(printf '%s' "$_json" | parse_host_groups)"
+    [ -n "$_sources" ] || return 1
+    _heights="$(printf '%s\n' "$_sources" | cut -f1 | sort -rn -u)"
+    [ -n "$_heights" ] || return 1
 
     case "$_want_q" in
         "" | best)
-            if [ -n "$_hls" ] && video_ok "$_hls"; then
-                printf '%s\n' "$_hls"
-                return 0
-            fi
-            _gh="$(printf '%s\n' "$_sources" | gdrive_height 9999)"
+            _want_h=""
+            _pick_arg=9999
             ;;
         *)
-            _gh="$(printf '%s\n' "$_sources" | gdrive_height "${_want_q%p}")"
+            _want_h="${_want_q%p}"
+            _pick_arg="$_want_h"
             ;;
     esac
+    _h_pref="$(printf '%s\n' "$_sources" | pick_height "$_pick_arg")"
+    [ -n "$_h_pref" ] || return 1
+    _h_list="$_h_pref"
+    for _h in $_heights; do
+        [ "$_h" = "$_h_pref" ] && continue
+        _h_list="$_h_list $_h"
+    done
 
-    if [ -n "$_gh" ]; then
-        _video="$(try_gdrive "$_gh" "$_sources")"
+    for _h in $_h_list; do
+        _video="$(try_mirrors "$_h" "$_sources")"
         if [ -n "$_video" ]; then
+            case "$_want_q" in
+                "" | best) ;;
+                *)
+                    if [ "$_h" != "$_want_h" ]; then
+                        warn "$_want_q not available, using ${_h}p"
+                    fi
+                    ;;
+            esac
             printf '%s\n' "$_video"
             return 0
         fi
-    fi
-
-    if [ -n "$_hls" ] && video_ok "$_hls"; then
-        case "$_want_q" in
-            "" | best) ;;
-            *) warn "$_want_q not available, using best" ;;
-        esac
-        printf '%s\n' "$_hls"
-        return 0
-    fi
+    done
     return 1
 }
 
