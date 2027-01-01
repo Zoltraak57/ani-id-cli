@@ -110,3 +110,35 @@ assert_eq "1" "$_empty_rc" "v6 resolve_video fails when mirrors are empty"
 assert_eq "" "$_empty_out" "v6 resolve_video prints no URL for empty mirrors"
 curl_exe="$_saved_curl"
 rm -rf "$_tmp_v6"
+
+# v6 self-update and help.
+assert_eq "0" "$(version_gt 6.0.0 5.9.9; echo $?)" \
+    "v6 version_gt accepts a newer version"
+assert_eq "1" "$(version_gt 6.0.0 6.0.0; echo $?)" \
+    "v6 version_gt rejects an equal version"
+
+_tmp_v6_update="$(mktemp -d 2>/dev/null || mktemp -d -t ani-id-v6-update)"
+_copy_v6="$_tmp_v6_update/ani-id-cli-v6"
+_remote_v6="$_tmp_v6_update/remote.sh"
+
+cp ../ani-id-cli-v6 "$_copy_v6"
+chmod 755 "$_copy_v6"
+printf '#!/bin/sh\n# ani-id-cli-v6 - test release\nversion_number="9.9.9"\n# sokuja\n:\n' >"$_remote_v6"
+
+update_url="file://$_remote_v6"
+_out_v6="$(self_update "$_copy_v6" 2>&1)"
+assert_contains "Updated ani-id-cli-v6: $version_number -> 9.9.9" "$_out_v6" \
+    "v6 self_update installs a newer release"
+assert_eq "9.9.9" "$(sed -n 's/^version_number="\([^"]*\)".*/\1/p' "$_copy_v6")" \
+    "v6 self_update replaces the script"
+
+printf '#!/bin/sh\n# ani-id-cli-v4 - not v6\nversion_number="9.9.9"\n# mirainime\n:\n' >"$_remote_v6"
+assert_eq "1" "$( (self_update "$_copy_v6") >/dev/null 2>&1; echo $?)" \
+    "v6 self_update rejects the wrong script"
+
+_out_help="$(help_info 2>&1)"
+assert_eq "0" "$?" "v6 help exits successfully"
+assert_contains "ANI_ID_BASE" "$_out_help" "v6 help lists ANI_ID_BASE"
+assert_contains "ani-id-cli-v6" "$_out_help" "v6 help mentions ani-id-cli-v6"
+
+rm -rf "$_tmp_v6_update"
