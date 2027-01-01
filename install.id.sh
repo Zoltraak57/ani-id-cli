@@ -21,8 +21,8 @@ t() {
     case "$lang:$1" in
         en:help_usage) printf '%s' 'Usage: sh install.sh [options]' ;;
         id:help_usage) printf '%s' 'Pemakaian: sh install.sh [opsi]' ;;
-        en:help_version) printf '%s' '  --version v1|v2|v3|v4|all  Source to install (default: v1, recommended)' ;;
-        id:help_version) printf '%s' '  --version v1|v2|v3|v4|all  Sumber yang dipasang (default: v1, rekomendasi)' ;;
+        en:help_version) printf '%s' '  --version v1|v2|v3|v4|v6|all  Source to install (default: v1, recommended)' ;;
+        id:help_version) printf '%s' '  --version v1|v2|v3|v4|v6|all  Sumber yang dipasang (default: v1, rekomendasi)' ;;
         en:help_prefix) printf '%s' '  --prefix DIR              Install directory (default: ~/.local/bin)' ;;
         id:help_prefix) printf '%s' '  --prefix DIR              Folder instalasi (default: ~/.local/bin)' ;;
         en:help_lang) printf '%s' '  --lang en|id              Installer language (default: from locale)' ;;
@@ -45,8 +45,8 @@ t() {
         id:menu_pick) printf '%s' 'Pilihan [1]: ' ;;
         en:menu_invalid) printf '%s' 'Invalid choice.' ;;
         id:menu_invalid) printf '%s' 'Pilihan tidak valid.' ;;
-        en:menu_all) printf '%s' 'all sources (v1-v4)' ;;
-        id:menu_all) printf '%s' 'semua sumber (v1-v4)' ;;
+        en:menu_all) printf '%s' 'all sources (v1-v4, v6)' ;;
+        id:menu_all) printf '%s' 'semua sumber (v1-v4, v6)' ;;
         en:confirm_install) printf '%s' 'Install' ;;
         id:confirm_install) printf '%s' 'Pasang' ;;
         en:confirm_to) printf '%s' 'to' ;;
@@ -106,6 +106,7 @@ list_sources() {
     printf 'v2  nimegami.id\n'
     printf 'v3  anime-indo.lol\n'
     printf 'v4  mirainime.com\n'
+    printf 'v6  sokuja.uk\n'
 }
 
 ask() {
@@ -123,14 +124,16 @@ choose_version() {
     printf '  2) v2 - nimegami.id\n' >&2
     printf '  3) v3 - anime-indo.lol\n' >&2
     printf '  4) v4 - mirainime.com\n' >&2
-    printf '  5) %s\n\n' "$(t menu_all)" >&2
+    printf '  5) v6 - sokuja.uk\n' >&2
+    printf '  6) %s\n\n' "$(t menu_all)" >&2
     _choice="$(ask "$(t menu_pick)" 1)"
     case "$_choice" in
         1 | v1) version=v1 ;;
         2 | v2) version=v2 ;;
         3 | v3) version=v3 ;;
         4 | v4) version=v4 ;;
-        5 | all) version=all ;;
+        5 | v6) version=v6 ;;
+        6 | all) version=all ;;
         *)
             printf '%s\n' "$(t menu_invalid)" >&2
             choose_version
@@ -271,6 +274,7 @@ else
         2 | v2) version=v2 ;;
         3 | v3) version=v3 ;;
         4 | v4) version=v4 ;;
+        6 | v6) version=v6 ;;
         all) ;;
         *)
             printf '%s: %s\n' "$(t err_version)" "$version" >&2
@@ -296,8 +300,8 @@ fi
 
 case "$version" in
     all)
-        files="ani-id-cli ani-id-cli-v1 ani-id-cli-v2 ani-id-cli-v3 ani-id-cli-v4"
-        versions="v1 v2 v3 v4"
+        files="ani-id-cli ani-id-cli-v1 ani-id-cli-v2 ani-id-cli-v3 ani-id-cli-v4 ani-id-cli-v6"
+        versions="v1 v2 v3 v4 v6"
         default_write=v1
         ;;
     *)
