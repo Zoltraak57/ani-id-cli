@@ -15,7 +15,7 @@ root="$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd)"
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
 
-for cli in ani-id-cli ani-id-cli-v1 ani-id-cli-v2 ani-id-cli-v3 ani-id-cli-v4 ani-id-cli-v6; do
+for cli in ani-id-cli ani-id-cli-v1 ani-id-cli-v2 ani-id-cli-v3 ani-id-cli-v4 ani-id-cli-v5; do
     install -Dm755 "$root/$cli" "$stage/usr/bin/$cli"
 done
 install -Dm644 "$root/README.md" "$stage/usr/share/doc/ani-id-cli/README.md"

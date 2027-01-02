@@ -1,16 +1,16 @@
 #!/bin/sh
-# ani-id-cli-v6 — search, stream, and download anime from x7.sokuja.uk
+# ani-id-cli-v5 — search, stream, and download anime from x7.sokuja.uk
 # POSIX sh; see README.md for dependencies and usage.
 
-version_number="6.0.0"
-update_url="${ANI_ID_UPDATE_URL:-https://raw.githubusercontent.com/Zoltraak57/ani-id-cli/main/ani-id-cli-v6}"
+version_number="5.0.0"
+update_url="${ANI_ID_UPDATE_URL:-https://raw.githubusercontent.com/Zoltraak57/ani-id-cli/main/ani-id-cli-v5}"
 
 base_url="${ANI_ID_BASE:-https://x7.sokuja.uk}"
 base_url="${base_url%/}"
 user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 referer="${base_url%/}/"
 
-hist_dir="${ANI_ID_HIST_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/ani-id-cli-v6}"
+hist_dir="${ANI_ID_HIST_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/ani-id-cli-v5}"
 histfile="$hist_dir/history"
 
 curl_exe="${ANI_ID_CURL:-curl}"
@@ -782,7 +782,7 @@ self_update() {
         ! head -n 1 "$_tmp" | grep -q '^#!/bin/sh' ||
         ! grep -q 'sokuja' "$_tmp"; then
         rm -f "$_tmp"
-        die "Downloaded file does not look like ani-id-cli-v6"
+        die "Downloaded file does not look like ani-id-cli-v5"
     fi
     if ! sh -n "$_tmp" 2>/dev/null; then
         rm -f "$_tmp"
@@ -801,7 +801,7 @@ self_update() {
         rm -f "$_tmp"
         die "Could not replace $_path"
     fi
-    info "Updated ani-id-cli-v6: $version_number -> $_new_version"
+    info "Updated ani-id-cli-v5: $version_number -> $_new_version"
 }
 
 # CLI
@@ -820,7 +820,7 @@ help_info() {
         "      --debug                          Print the resolved video URL and exit" \
         "      --vlc                            Use vlc instead of mpv" \
         "      --no-detach                      Keep the player in the foreground" \
-        "  -U, --update                         Update ani-id-cli-v6 to the newest version" \
+        "  -U, --update                         Update ani-id-cli-v5 to the newest version" \
         "  -h, --help                           Show this help" \
         "  -V, --version                        Show the version" \
         "" \

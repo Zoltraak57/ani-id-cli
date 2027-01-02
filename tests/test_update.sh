@@ -11,6 +11,14 @@ assert_eq "1" "$(version_gt 0.2.9 0.3.0; echo $?)" \
 assert_eq "1" "$(version_gt 1.0.0 1.0; echo $?)" \
     "version_gt treats missing parts as zero"
 
+# Every source keeps updating itself from its own published file, including
+# old v1-v4 installs that were not migrated to the v5 default.
+for _src_v in 1 2 3 4 5; do
+    _src_url="$(ANI_ID_CLI_LIB=1 sh -c 'unset ANI_ID_UPDATE_URL; . "$1"; printf "%s" "$update_url"' _ "../ani-id-cli-v$_src_v")"
+    assert_eq "https://raw.githubusercontent.com/Zoltraak57/ani-id-cli/main/ani-id-cli-v$_src_v" \
+        "$_src_url" "v$_src_v keeps its own -U update URL"
+done
+
 _tmp_update="$(mktemp -d 2>/dev/null || mktemp -d -t ani-id-update)"
 _copy="$_tmp_update/ani-id-cli"
 _remote="$_tmp_update/remote.sh"
