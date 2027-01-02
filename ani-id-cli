@@ -1,11 +1,11 @@
 #!/bin/sh
 # ani-id-cli — default launcher for the recommended source version.
 #
-# The recommended version is v1 (otakudesu.show). The launcher reads its
+# The recommended version is v5 (sokuja.uk). The launcher reads its
 # default from ANI_ID_DEFAULT, then the config file
 # ${ANI_ID_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/ani-id-cli/default},
-# then v1. Install ani-id-cli-v1 next to this script, or pick another source
-# with ANI_ID_DEFAULT=v1|v2|v3|v4|v6.
+# then v5. Install ani-id-cli-v5 next to this script, or pick another source
+# with ANI_ID_DEFAULT=v1|v2|v3|v4|v5.
 # Each ani-id-cli-vN script still works on its own and has its own -U and
 # history directory.
 
@@ -15,17 +15,17 @@ if [ -z "$default_version" ]; then
     if [ -r "$_default_file" ]; then
         _default_version="$(sed -n '1p' "$_default_file" 2>/dev/null | tr -d ' \t\r')"
         case "$_default_version" in
-            [1-46]) default_version="v$_default_version" ;;
-            v[1-46]) default_version="$_default_version" ;;
+            [1-5]) default_version="v$_default_version" ;;
+            v[1-5]) default_version="$_default_version" ;;
         esac
     fi
 fi
-default_version="${default_version:-v1}"
+default_version="${default_version:-v5}"
 case "$default_version" in
-    [1-46]) default_version="v$default_version" ;;
-    v[1-46]) ;;
+    [1-5]) default_version="v$default_version" ;;
+    v[1-5]) ;;
     *)
-        printf 'ani-id-cli: unknown ANI_ID_DEFAULT=%s (use v1, v2, v3, v4, or v6)\n' \
+        printf 'ani-id-cli: unknown ANI_ID_DEFAULT=%s (use v1, v2, v3, v4, or v5)\n' \
             "$default_version" >&2
         exit 1
         ;;

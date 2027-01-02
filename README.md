@@ -25,7 +25,7 @@ Inspired by <a href="https://github.com/pystardust/ani-cli">ani-cli</a>
 <h3 align="center">
 A shell CLI to search, stream, and download Indonesian-subtitled anime.
 <code>ani-id-cli</code> runs the recommended source,
-<a href="https://otakudesu.show/">otakudesu.show</a>.
+<a href="https://x7.sokuja.uk/">sokuja.uk</a>.
 </h3>
 
 <h1 align="center">
@@ -49,7 +49,7 @@ Showcase
 - [v2: nimegami.id](#v2-nimegamiid)
 - [v3: anime-indo.lol](#v3-anime-indolol)
 - [v4: mirainime.com](#v4-mirainimecom)
-- [v6: sokuja.uk](#v6-sokujauk)
+- [v5: sokuja.uk](#v5-sokujauk)
 - [FAQ](#faq)
 - [Contributing](#contributing)
 - [License](#license)
@@ -76,10 +76,10 @@ If the default version still cannot play anything, the source site may be down
 or blocked. Every version scrapes a different site, so try another one:
 
 ```sh
+ani-id-cli-v1 "anime title"   # otakudesu.show
 ani-id-cli-v2 "anime title"   # nimegami.id
 ani-id-cli-v3 "anime title"   # anime-indo.lol
 ani-id-cli-v4 "anime title"   # mirainime.com
-ani-id-cli-v6 "anime title"   # sokuja.uk
 ```
 
 Catalogues differ between sources. If the anime you are looking for is missing,
@@ -94,7 +94,7 @@ Then open an [issue](https://github.com/Zoltraak57/ani-id-cli/issues) with the
 ### Quick install
 
 Linux, macOS, and Termux. This installs the launcher and the recommended
-source, **v1 (otakudesu.show)**:
+source, **v5 (sokuja.uk)**:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Zoltraak57/ani-id-cli/main/install.sh | sh
@@ -107,12 +107,12 @@ sh install.sh
 ```
 
 ```text
-  1) v1 - otakudesu.show   (Recommended)
-  2) v2 - nimegami.id
-  3) v3 - anime-indo.lol
-  4) v4 - mirainime.com
-  5) v6 - sokuja.uk
-  6) all sources (v1-v4, v6)
+  1) v5 - sokuja.uk       (Recommended)
+  2) v1 - otakudesu.show
+  3) v2 - nimegami.id
+  4) v3 - anime-indo.lol
+  5) v4 - mirainime.com
+  6) all sources (v1-v5)
 ```
 
 Or pass the choice directly:
@@ -127,7 +127,7 @@ still overrides it.
 
 | Flag | Default | Description |
 | --- | --- | --- |
-| `--version v1\|v2\|v3\|v4\|v6\|all` | `v1` | Source to install (v1 is recommended) |
+| `--version v1\|v2\|v3\|v4\|v5\|all` | `v5` | Source to install (v5 is recommended) |
 | `--prefix DIR` | `~/.local/bin` | Install directory |
 | `--lang en\|id` | locale | Installer language |
 | `--yes` | off | Skip the menu and confirmation |
@@ -188,13 +188,13 @@ Then install the CLI from source:
 git clone https://github.com/Zoltraak57/ani-id-cli.git
 cd ani-id-cli
 mkdir -p ~/.local/bin
-cp ani-id-cli ani-id-cli-v1 ~/.local/bin/
-chmod +x ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v1
+cp ani-id-cli ani-id-cli-v5 ~/.local/bin/
+chmod +x ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v5
 ```
 
-`ani-id-cli` is the launcher and `ani-id-cli-v1` is the recommended source it
-runs. Install `ani-id-cli-v2`, `ani-id-cli-v3`, `ani-id-cli-v4`, or
-`ani-id-cli-v6` too if you want the other catalogues.
+`ani-id-cli` is the launcher and `ani-id-cli-v5` is the recommended source it
+runs. Install `ani-id-cli-v1`, `ani-id-cli-v2`, `ani-id-cli-v3`, or
+`ani-id-cli-v4` too if you want the other catalogues.
 
 Make sure `~/.local/bin` is on your `PATH`.
 
@@ -216,7 +216,7 @@ Install the CLI:
 git clone https://github.com/Zoltraak57/ani-id-cli.git
 cd ani-id-cli
 install -Dm755 ani-id-cli "$PREFIX/bin/ani-id-cli"
-install -Dm755 ani-id-cli-v1 "$PREFIX/bin/ani-id-cli-v1"
+install -Dm755 ani-id-cli-v5 "$PREFIX/bin/ani-id-cli-v5"
 ```
 
 On Android 14, `termux-am` is required so the `am` command can launch other
@@ -268,13 +268,13 @@ Good for other distros or if you want the latest version. Install the
 git clone https://github.com/Zoltraak57/ani-id-cli.git
 cd ani-id-cli
 mkdir -p ~/.local/bin
-cp ani-id-cli ani-id-cli-v1 ~/.local/bin/
-chmod +x ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v1
+cp ani-id-cli ani-id-cli-v5 ~/.local/bin/
+chmod +x ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v5
 ```
 
-`ani-id-cli` is the launcher and `ani-id-cli-v1` is the recommended source it
-runs. Install `ani-id-cli-v2`, `ani-id-cli-v3`, `ani-id-cli-v4`, or
-`ani-id-cli-v6` too if you want the other catalogues.
+`ani-id-cli` is the launcher and `ani-id-cli-v5` is the recommended source it
+runs. Install `ani-id-cli-v1`, `ani-id-cli-v2`, `ani-id-cli-v3`, or
+`ani-id-cli-v4` too if you want the other catalogues.
 
 Make sure `~/.local/bin` is on your `PATH`.
 
@@ -295,7 +295,7 @@ Make sure `~/.local/bin` is on your `PATH`.
   ```sh
   rm -f ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v1 \
         ~/.local/bin/ani-id-cli-v2 ~/.local/bin/ani-id-cli-v3 \
-        ~/.local/bin/ani-id-cli-v4 ~/.local/bin/ani-id-cli-v6
+        ~/.local/bin/ani-id-cli-v4 ~/.local/bin/ani-id-cli-v5
   ```
 
 - Termux:
@@ -303,14 +303,14 @@ Make sure `~/.local/bin` is on your `PATH`.
   ```sh
   rm -f "$PREFIX/bin/ani-id-cli" "$PREFIX/bin/ani-id-cli-v1" \
         "$PREFIX/bin/ani-id-cli-v2" "$PREFIX/bin/ani-id-cli-v3" \
-        "$PREFIX/bin/ani-id-cli-v4" "$PREFIX/bin/ani-id-cli-v6"
+        "$PREFIX/bin/ani-id-cli-v4" "$PREFIX/bin/ani-id-cli-v5"
   ```
 
 Remove the watch history:
 
 ```sh
 rm -rf ~/.local/state/ani-id-cli
-rm -rf ~/.local/state/ani-id-cli-v2 ~/.local/state/ani-id-cli-v3 ~/.local/state/ani-id-cli-v4 ~/.local/state/ani-id-cli-v6
+rm -rf ~/.local/state/ani-id-cli-v2 ~/.local/state/ani-id-cli-v3 ~/.local/state/ani-id-cli-v4 ~/.local/state/ani-id-cli-v5
 ```
 
 </details>
@@ -326,16 +326,20 @@ ani-id-cli -U
 remote version is newer. The download is checked for a valid shebang, the
 `ani-id-cli` header, and `sh -n` syntax before it is installed.
 
-`ani-id-cli -U` updates the default source (v1). Every version can also update
-itself from its own file:
+`ani-id-cli -U` updates the source currently selected by the launcher. Every
+version can also update itself from its own file:
 
 ```sh
 ani-id-cli-v1 -U
 ani-id-cli-v2 -U
 ani-id-cli-v3 -U
 ani-id-cli-v4 -U
-ani-id-cli-v6 -U
+ani-id-cli-v5 -U
 ```
+
+Older installs whose default is still v1 remain on v1 after `-U`. To move to
+the new default v5, run the installer once again; it replaces the launcher and
+writes `v5` to `~/.config/ani-id-cli/default`. Existing history is kept.
 
 Set `ANI_ID_UPDATE_URL` to point at another copy (used by the tests).
 
@@ -385,8 +389,8 @@ After an episode plays, the menu offers `next`, `replay`, `previous`,
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `ANI_ID_BASE` | source's own domain | Override the source domain (`https://otakudesu.show/` for the default v1) |
-| `ANI_ID_DEFAULT` | `v1` | Source used by the `ani-id-cli` launcher (`v1`–`v4` or `v6`) |
+| `ANI_ID_BASE` | source's own domain | Override the source domain (`https://x7.sokuja.uk/` for the default v5) |
+| `ANI_ID_DEFAULT` | `v5` | Source used by the `ani-id-cli` launcher (`v1`–`v5`) |
 | `ANI_ID_CONFIG` | `~/.config/ani-id-cli/default` | File the installer writes and the launcher reads |
 | `ANI_ID_PLAYER` | `mpv` then `vlc` | Player |
 | `ANI_ID_PLAYER_FLAGS` | empty | Extra player arguments |
@@ -400,19 +404,20 @@ After an episode plays, the menu offers `next`, `replay`, `previous`,
 ## Default source
 
 `ani-id-cli` is a small launcher. It runs the recommended source, currently
-**v1 (otakudesu.show)**, and forwards every flag to it. All versions can be
+**v5 (sokuja.uk)**, and forwards every flag to it. All versions can be
 installed side by side and keep separate history.
 
 ```sh
-ani-id-cli one piece                     # v1, the default
+ani-id-cli one piece                     # v5, the default
 ani-id-cli-v3 one piece                  # anime-indo.lol
 ANI_ID_DEFAULT=v3 ani-id-cli one piece   # same, through the launcher
 ```
 
-v1 is the default because otakudesu.show is the longest-running source with
-the deepest back-catalogue and stable episode links. If the default site is
-down or a title is missing, try `ani-id-cli-v2`, `ani-id-cli-v3`,
-`ani-id-cli-v4`, or `ani-id-cli-v6`; each one scrapes a different site.
+v5 is the default because sokuja.uk offers direct mp4 mirrors, reliable
+quality fallback, and a complete episode list. If the default site is down or
+a title is missing, try `ani-id-cli-v1`, `ani-id-cli-v2`, `ani-id-cli-v3`,
+or `ani-id-cli-v4`; each one scrapes a different site. Older installs can
+switch their default to v5 by running the installer once.
 
 ## v1: otakudesu.show
 
@@ -537,23 +542,21 @@ kept separately in `~/.local/state/ani-id-cli-v4/history`.
 For downloads, `yt-dlp` is preferred. Without it, `ffmpeg` copies the HLS
 stream; a direct mp4 falls back to `curl`.
 
-## v6: sokuja.uk
+## v5: sokuja.uk
 
-`ani-id-cli-v6` is an optional sixth source, scraping
-[sokuja.uk](https://x7.sokuja.uk). It is not the default; `ani-id-cli` still
-runs v1 (otakudesu.show) unless you set it. Same flow and the same flags.
+`ani-id-cli-v5` is the default source, scraping
+[sokuja.uk](https://x7.sokuja.uk). Same flow and the same flags.
 
 ```sh
-ani-id-cli-v6 one piece
-ani-id-cli-v6 -q 720p -e 5-7 "black clover season 2"
-ani-id-cli-v6 -d -e 1 "chainsaw man"
-ani-id-cli-v6 -c
-ani-id-cli-v6 --debug -e 1 naruto
+ani-id-cli-v5 one piece
+ani-id-cli-v5 -q 720p -e 5-7 "black clover season 2"
+ani-id-cli-v5 -d -e 1 "chainsaw man"
+ani-id-cli-v5 -c
+ani-id-cli-v5 --debug -e 1 naruto
 ```
 
-Install it alone with `--version v6` (or `--version 6`), or with all sources
-using `--version all`. To make the launcher use it by default, set
-`ANI_ID_DEFAULT=v6` or run the installer with `--version v6`. The base URL can
+The installer selects it by default. Install it alone with `--version v5` (or
+`--version 5`), or with all sources using `--version all`. The base URL can
 be overridden with `ANI_ID_BASE` (default `https://x7.sokuja.uk`).
 
 Qualities are `best`, `1080p`, `720p`, `480p`, and `360p`. Search uses the
@@ -563,7 +566,7 @@ Episode playback resolves direct mp4 mirrors from the mirrors JSON API.
 height, then the nearest lower, then the highest, and warns when it falls back.
 If a mirror host fails, the CLI retries the same URL on the other hosts listed
 in the same `videoHostFallbackGroups` entry. History is kept separately in
-`~/.local/state/ani-id-cli-v6/history`. Downloads prefer `yt-dlp` and otherwise
+`~/.local/state/ani-id-cli-v5/history`. Downloads prefer `yt-dlp` and otherwise
 fall back to `curl`.
 
 ## FAQ

@@ -1,32 +1,33 @@
-# ani-id-cli default launcher tests: v1 is the default source.
+# ani-id-cli default launcher tests: v5 is the default source.
 # Each fake version prints its own name so the selected script is visible.
 # PATH is trimmed so an installed ani-id-cli-vN cannot leak into these tests.
 
 _tmp_default="$(mktemp -d 2>/dev/null || mktemp -d -t ani-id-default)"
 cp ../ani-id-cli "$_tmp_default/ani-id-cli"
 chmod 755 "$_tmp_default/ani-id-cli"
-for _v in 1 2 3 4 6; do
+for _v in 1 2 3 4 5; do
     printf '#!/bin/sh\nprintf "v%s %%s\\n" "$*"\n' "$_v" >"$_tmp_default/ani-id-cli-v$_v"
     chmod 755 "$_tmp_default/ani-id-cli-v$_v"
 done
 
 _path="/usr/bin:/bin"
-assert_eq "v1 one piece" "$(PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
-    "default launcher runs v1 by default"
-assert_eq "v3 one piece" "$(ANI_ID_DEFAULT=v3 PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
+_empty_config="$_tmp_default/empty-config"
+assert_eq "v5 one piece" "$(XDG_CONFIG_HOME="$_empty_config" PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
+    "default launcher runs v5 by default"
+assert_eq "v3 one piece" "$(ANI_ID_DEFAULT=v3 XDG_CONFIG_HOME="$_empty_config" PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
     "default launcher accepts a vN override"
-assert_eq "v2 one piece" "$(ANI_ID_DEFAULT=2 PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
+assert_eq "v2 one piece" "$(ANI_ID_DEFAULT=2 XDG_CONFIG_HOME="$_empty_config" PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
     "default launcher accepts a numeric override"
-assert_eq "v6 one piece" "$(ANI_ID_DEFAULT=v6 PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
-    "default launcher accepts v6 override"
-assert_eq "v6 one piece" "$(ANI_ID_DEFAULT=6 PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
-    "default launcher accepts numeric 6 override"
+assert_eq "v5 one piece" "$(ANI_ID_DEFAULT=v5 XDG_CONFIG_HOME="$_empty_config" PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
+    "default launcher accepts v5 override"
+assert_eq "v5 one piece" "$(ANI_ID_DEFAULT=5 XDG_CONFIG_HOME="$_empty_config" PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
+    "default launcher accepts numeric 5 override"
 
 ln -s "$_tmp_default/ani-id-cli" "$_tmp_default/launcher-link"
-assert_eq "v1 one piece" "$(PATH="$_path" "$_tmp_default/launcher-link" one piece)" \
+assert_eq "v5 one piece" "$(XDG_CONFIG_HOME="$_empty_config" PATH="$_path" "$_tmp_default/launcher-link" one piece)" \
     "default launcher follows a symlink to find its siblings"
 
-assert_eq "1" "$(ANI_ID_DEFAULT=v9 PATH="$_path" "$_tmp_default/ani-id-cli" 2>/dev/null; echo $?)" \
+assert_eq "1" "$(ANI_ID_DEFAULT=v9 XDG_CONFIG_HOME="$_empty_config" PATH="$_path" "$_tmp_default/ani-id-cli" 2>/dev/null; echo $?)" \
     "default launcher rejects an unknown version"
 
 # Config-file default, tested while the fake version scripts still exist.
@@ -39,20 +40,20 @@ assert_eq "v3 one piece" \
     "$(ANI_ID_DEFAULT=v3 XDG_CONFIG_HOME="$_tmp_default/config" PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
     "ANI_ID_DEFAULT overrides the configured default"
 
-printf 'v6\n' >"$_tmp_default/config/ani-id-cli/default"
-assert_eq "v6 one piece" \
+printf 'v5\n' >"$_tmp_default/config/ani-id-cli/default"
+assert_eq "v5 one piece" \
     "$(XDG_CONFIG_HOME="$_tmp_default/config" PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
-    "launcher reads v6 from the config file"
+    "launcher reads v5 from the config file"
 
-printf '6\n' >"$_tmp_default/config/ani-id-cli/default"
-assert_eq "v6 one piece" \
+printf '5\n' >"$_tmp_default/config/ani-id-cli/default"
+assert_eq "v5 one piece" \
     "$(XDG_CONFIG_HOME="$_tmp_default/config" PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
-    "launcher reads numeric 6 from the config file"
+    "launcher reads numeric 5 from the config file"
 
 printf 'nope\n' >"$_tmp_default/config/ani-id-cli/default"
-assert_eq "v1 one piece" \
+assert_eq "v5 one piece" \
     "$(XDG_CONFIG_HOME="$_tmp_default/config" PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
-    "an invalid configured default falls back to v1"
+    "an invalid configured default falls back to v5"
 
 printf 'v3\n' >"$_tmp_default/custom-default"
 assert_eq "v3 one piece" \

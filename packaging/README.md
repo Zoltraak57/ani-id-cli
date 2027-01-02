@@ -39,7 +39,7 @@ sh packaging/debian/build-deb.sh 0.2.0
 ```
 
 Hasilnya di `dist/ani-id-cli_0.2.0_all.deb`. Paket berisi launcher `ani-id-cli`
-dan sumber-sumbernya (`ani-id-cli-v1` sampai `ani-id-cli-v4`, plus `ani-id-cli-v6`).
+dan sumber-sumbernya (`ani-id-cli-v1` sampai `ani-id-cli-v5`).
 Skrip memakai `dpkg-deb` kalau tersedia; kalau tidak, arsip `.deb` dibangun
 dengan `ar` + `tar`.
 

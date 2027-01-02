@@ -21,7 +21,7 @@ Inspired by <a href="https://github.com/pystardust/ani-cli">ani-cli</a>
 <h3 align="center">
 CLI shell untuk mencari, streaming, dan mengunduh anime subtitle Indonesia.
 <code>ani-id-cli</code> menjalankan sumber rekomendasi,
-<a href="https://otakudesu.show/">otakudesu.show</a>.
+<a href="https://x7.sokuja.uk/">sokuja.uk</a>.
 </h3>
 
 <h1 align="center">
@@ -45,7 +45,7 @@ Showcase
 - [v2: nimegami.id](#v2-nimegamiid)
 - [v3: anime-indo.lol](#v3-anime-indolol)
 - [v4: mirainime.com](#v4-mirainimecom)
-- [v6: sokuja.uk](#v6-sokujauk)
+- [v5: sokuja.uk](#v5-sokujauk)
 - [FAQ](#faq)
 - [Kontribusi](#kontribusi)
 - [Lisensi](#lisensi)
@@ -73,10 +73,10 @@ sedang down atau diblokir. Setiap versi mengambil data dari situs berbeda, jadi
 coba versi lainnya:
 
 ```sh
+ani-id-cli-v1 "judul anime"   # otakudesu.show
 ani-id-cli-v2 "judul anime"   # nimegami.id
 ani-id-cli-v3 "judul anime"   # anime-indo.lol
 ani-id-cli-v4 "judul anime"   # mirainime.com
-ani-id-cli-v6 "judul anime"   # sokuja.uk
 ```
 
 Katalog tiap sumber berbeda. Kalau anime yang dicari tidak ada, atau daftar
@@ -91,7 +91,7 @@ output `--debug` dan nama episode yang gagal.
 ### Quick install
 
 Linux, macOS, dan Termux. Perintah ini memasang launcher dan sumber
-rekomendasi, **v1 (otakudesu.show)**:
+rekomendasi, **v5 (sokuja.uk)**:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Zoltraak57/ani-id-cli/main/install.id.sh | sh
@@ -104,12 +104,12 @@ sh install.id.sh
 ```
 
 ```text
-  1) v1 - otakudesu.show   (Rekomendasi)
-  2) v2 - nimegami.id
-  3) v3 - anime-indo.lol
-  4) v4 - mirainime.com
-  5) v6 - sokuja.uk
-  6) semua sumber (v1-v4, v6)
+  1) v5 - sokuja.uk       (Rekomendasi)
+  2) v1 - otakudesu.show
+  3) v2 - nimegami.id
+  4) v3 - anime-indo.lol
+  5) v4 - mirainime.com
+  6) semua sumber (v1-v5)
 ```
 
 Atau langsung sebutkan pilihannya:
@@ -123,7 +123,7 @@ launcher membacanya. `ANI_ID_DEFAULT` tetap menimpa nilainya.
 
 | Opsi | Default | Keterangan |
 | --- | --- | --- |
-| `--version v1\|v2\|v3\|v4\|v6\|all` | `v1` | Sumber yang dipasang (v1 direkomendasikan) |
+| `--version v1\|v2\|v3\|v4\|v5\|all` | `v5` | Sumber yang dipasang (v5 direkomendasikan) |
 | `--prefix DIR` | `~/.local/bin` | Folder instalasi |
 | `--lang en\|id` | locale | Bahasa installer |
 | `--yes` | mati | Lewati menu dan konfirmasi |
@@ -185,13 +185,13 @@ Lalu install CLI dari source:
 git clone https://github.com/Zoltraak57/ani-id-cli.git
 cd ani-id-cli
 mkdir -p ~/.local/bin
-cp ani-id-cli ani-id-cli-v1 ~/.local/bin/
-chmod +x ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v1
+cp ani-id-cli ani-id-cli-v5 ~/.local/bin/
+chmod +x ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v5
 ```
 
-`ani-id-cli` adalah launcher dan `ani-id-cli-v1` adalah sumber rekomendasi yang
-dijalankannya. Pasang juga `ani-id-cli-v2`, `ani-id-cli-v3`, `ani-id-cli-v4`,
-atau `ani-id-cli-v6` kalau ingin katalog lainnya.
+`ani-id-cli` adalah launcher dan `ani-id-cli-v5` adalah sumber rekomendasi yang
+dijalankannya. Pasang juga `ani-id-cli-v1`, `ani-id-cli-v2`, `ani-id-cli-v3`,
+atau `ani-id-cli-v4` kalau ingin katalog lainnya.
 
 Pastikan `~/.local/bin` ada di `PATH`.
 
@@ -213,7 +213,7 @@ Install CLI:
 git clone https://github.com/Zoltraak57/ani-id-cli.git
 cd ani-id-cli
 install -Dm755 ani-id-cli "$PREFIX/bin/ani-id-cli"
-install -Dm755 ani-id-cli-v1 "$PREFIX/bin/ani-id-cli-v1"
+install -Dm755 ani-id-cli-v5 "$PREFIX/bin/ani-id-cli-v5"
 ```
 
 Di Android 14, `termux-am` wajib dipasang supaya perintah `am` bisa membuka
@@ -265,13 +265,13 @@ Cocok untuk distro lain atau kalau ingin versi terbaru. Install dulu
 git clone https://github.com/Zoltraak57/ani-id-cli.git
 cd ani-id-cli
 mkdir -p ~/.local/bin
-cp ani-id-cli ani-id-cli-v1 ~/.local/bin/
-chmod +x ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v1
+cp ani-id-cli ani-id-cli-v5 ~/.local/bin/
+chmod +x ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v5
 ```
 
-`ani-id-cli` adalah launcher dan `ani-id-cli-v1` adalah sumber rekomendasi yang
-dijalankannya. Pasang juga `ani-id-cli-v2`, `ani-id-cli-v3`, `ani-id-cli-v4`,
-atau `ani-id-cli-v6` kalau ingin katalog lainnya.
+`ani-id-cli` adalah launcher dan `ani-id-cli-v5` adalah sumber rekomendasi yang
+dijalankannya. Pasang juga `ani-id-cli-v1`, `ani-id-cli-v2`, `ani-id-cli-v3`,
+atau `ani-id-cli-v4` kalau ingin katalog lainnya.
 
 Pastikan `~/.local/bin` ada di `PATH`.
 
@@ -296,7 +296,7 @@ Pastikan `~/.local/bin` ada di `PATH`.
   ```sh
   rm -f ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v1 \
         ~/.local/bin/ani-id-cli-v2 ~/.local/bin/ani-id-cli-v3 \
-        ~/.local/bin/ani-id-cli-v4 ~/.local/bin/ani-id-cli-v6
+        ~/.local/bin/ani-id-cli-v4 ~/.local/bin/ani-id-cli-v5
   ```
 
 - Termux:
@@ -304,14 +304,14 @@ Pastikan `~/.local/bin` ada di `PATH`.
   ```sh
   rm -f "$PREFIX/bin/ani-id-cli" "$PREFIX/bin/ani-id-cli-v1" \
         "$PREFIX/bin/ani-id-cli-v2" "$PREFIX/bin/ani-id-cli-v3" \
-        "$PREFIX/bin/ani-id-cli-v4" "$PREFIX/bin/ani-id-cli-v6"
+        "$PREFIX/bin/ani-id-cli-v4" "$PREFIX/bin/ani-id-cli-v5"
   ```
 
 Hapus riwayat tontonan:
 
 ```sh
 rm -rf ~/.local/state/ani-id-cli
-rm -rf ~/.local/state/ani-id-cli-v2 ~/.local/state/ani-id-cli-v3 ~/.local/state/ani-id-cli-v4 ~/.local/state/ani-id-cli-v6
+rm -rf ~/.local/state/ani-id-cli-v2 ~/.local/state/ani-id-cli-v3 ~/.local/state/ani-id-cli-v4 ~/.local/state/ani-id-cli-v5
 ```
 
 </details>
@@ -327,16 +327,21 @@ ani-id-cli -U
 kalau versi remote lebih baru. Hasil unduhan diperiksa shebang, header
 `ani-id-cli`, dan sintaks `sh -n` sebelum dipasang.
 
-`ani-id-cli -U` memperbarui sumber default (v1). Tiap versi juga bisa
-memperbarui dirinya dari filenya sendiri:
+`ani-id-cli -U` memperbarui sumber yang sedang dipilih launcher. Tiap versi
+juga bisa memperbarui dirinya dari filenya sendiri:
 
 ```sh
 ani-id-cli-v1 -U
 ani-id-cli-v2 -U
 ani-id-cli-v3 -U
 ani-id-cli-v4 -U
-ani-id-cli-v6 -U
+ani-id-cli-v5 -U
 ```
+
+Instalasi lama yang defaultnya masih v1 tetap memakai v1 setelah `-U`. Untuk
+pindah ke default baru v5, jalankan installer sekali lagi; installer mengganti
+launcher dan menulis `v5` ke `~/.config/ani-id-cli/default`. Riwayat lama tetap
+aman.
 
 Set `ANI_ID_UPDATE_URL` untuk menunjuk salinan lain (dipakai oleh tes).
 
@@ -386,8 +391,8 @@ Setelah memutar episode, tersedia menu `next`, `replay`, `previous`,
 
 | Variabel | Default | Keterangan |
 | --- | --- | --- |
-| `ANI_ID_BASE` | domain masing-masing | Ganti domain sumber (`https://otakudesu.show/` untuk default v1) |
-| `ANI_ID_DEFAULT` | `v1` | Sumber yang dijalankan launcher `ani-id-cli` (`v1`–`v4` atau `v6`) |
+| `ANI_ID_BASE` | domain masing-masing | Ganti domain sumber (`https://x7.sokuja.uk/` untuk default v5) |
+| `ANI_ID_DEFAULT` | `v5` | Sumber yang dijalankan launcher `ani-id-cli` (`v1`–`v5`) |
 | `ANI_ID_CONFIG` | `~/.config/ani-id-cli/default` | File yang ditulis installer dan dibaca launcher |
 | `ANI_ID_PLAYER` | `mpv` lalu `vlc` | Player |
 | `ANI_ID_PLAYER_FLAGS` | kosong | Argumen tambahan untuk player |
@@ -401,20 +406,21 @@ Setelah memutar episode, tersedia menu `next`, `replay`, `previous`,
 ## Sumber default
 
 `ani-id-cli` adalah launcher kecil. Ia menjalankan sumber rekomendasi, saat ini
-**v1 (otakudesu.show)**, dan meneruskan semua opsi ke sana. Semua versi bisa
+**v5 (sokuja.uk)**, dan meneruskan semua opsi ke sana. Semua versi bisa
 dipasang berdampingan dan menyimpan riwayat masing-masing.
 
 ```sh
-ani-id-cli one piece                     # v1, default
+ani-id-cli one piece                     # v5, default
 ani-id-cli-v3 one piece                  # anime-indo.lol
 ANI_ID_DEFAULT=v3 ani-id-cli one piece   # sama, lewat launcher
 ```
 
-v1 dipilih jadi default karena otakudesu.show adalah sumber yang paling lama
-berjalan dan punya katalog back-catalogue paling dalam dengan tautan episode
-yang stabil. Kalau situs default sedang down atau judulnya tidak ada, coba
-`ani-id-cli-v2`, `ani-id-cli-v3`, `ani-id-cli-v4`, atau `ani-id-cli-v6`;
-masing-masing mengambil dari situs berbeda.
+v5 dipilih jadi default karena sokuja.uk menyediakan mirror mp4 langsung,
+fallback kualitas yang andal, dan daftar episode lengkap. Kalau situs default
+sedang down atau judulnya tidak ada, coba `ani-id-cli-v1`, `ani-id-cli-v2`,
+`ani-id-cli-v3`, atau `ani-id-cli-v4`; masing-masing mengambil dari situs
+berbeda. Instalasi lama bisa memindahkan default ke v5 dengan menjalankan
+installer sekali lagi.
 
 ## v1: otakudesu.show
 
@@ -539,25 +545,22 @@ Riwayat disimpan terpisah di `~/.local/state/ani-id-cli-v4/history`.
 Untuk unduh, `yt-dlp` diutamakan. Kalau tidak ada, `ffmpeg` menyalin stream
 HLS; mp4 langsung memakai `curl` sebagai cadangan.
 
-## v6: sokuja.uk
+## v5: sokuja.uk
 
-`ani-id-cli-v6` adalah sumber keenam opsional, mengambil data dari
-[sokuja.uk](https://x7.sokuja.uk). Ini bukan default; `ani-id-cli` tetap
-menjalankan v1 (otakudesu.show) kecuali kamu mengubahnya. Alur dan opsinya
-sama.
+`ani-id-cli-v5` adalah sumber default, mengambil data dari
+[sokuja.uk](https://x7.sokuja.uk). Alur dan opsinya sama.
 
 ```sh
-ani-id-cli-v6 one piece
-ani-id-cli-v6 -q 720p -e 5-7 "black clover season 2"
-ani-id-cli-v6 -d -e 1 "chainsaw man"
-ani-id-cli-v6 -c
-ani-id-cli-v6 --debug -e 1 naruto
+ani-id-cli-v5 one piece
+ani-id-cli-v5 -q 720p -e 5-7 "black clover season 2"
+ani-id-cli-v5 -d -e 1 "chainsaw man"
+ani-id-cli-v5 -c
+ani-id-cli-v5 --debug -e 1 naruto
 ```
 
-Pasang sendiri dengan `--version v6` (atau `--version 6`), atau bersama semua
-sumber dengan `--version all`. Supaya launcher memakai v6 secara default, set
-`ANI_ID_DEFAULT=v6` atau jalankan installer dengan `--version v6`. Base URL
-bisa diganti dengan `ANI_ID_BASE` (default `https://x7.sokuja.uk`).
+Installer memilihnya secara default. Pasang sendiri dengan `--version v5`
+(atau `--version 5`), atau bersama semua sumber dengan `--version all`. Base
+URL bisa diganti dengan `ANI_ID_BASE` (default `https://x7.sokuja.uk`).
 
 Kualitasnya `best`, `1080p`, `720p`, `480p`, dan `360p`. Pencarian memakai API
 JSON situs, dan halaman anime memuat daftar episode lengkap. Playback episode
@@ -566,7 +569,7 @@ tertinggi yang tersedia; kualitas tetap mencoba resolusi itu, lalu terdekat di
 bawahnya, lalu yang tertinggi, dan memberi peringatan saat jatuh ke resolusi
 lain. Kalau host mirror gagal, CLI mencoba URL yang sama di host lain dalam
 entri `videoHostFallbackGroups` yang sama. Riwayat disimpan terpisah di
-`~/.local/state/ani-id-cli-v6/history`. Untuk unduh, `yt-dlp` diutamakan dan
+`~/.local/state/ani-id-cli-v5/history`. Untuk unduh, `yt-dlp` diutamakan dan
 kalau tidak ada memakai `curl`.
 
 ## FAQ

@@ -24,25 +24,28 @@ _install_clean() {
     rm -rf "$_install_tmp"
 }
 
-# Default: launcher + v1, config says v1.
+# Default: launcher + v5, config says v5.
 _install_new
 _install_run --yes --lang en
 assert_eq "0" "$_install_status" "installer succeeds non-interactively"
 assert_eq "yes" "$([ -x "$_install_tmp/bin/ani-id-cli" ] && echo yes)" \
     "installer installs the launcher"
-assert_eq "$(_install_version ani-id-cli-v1)" \
-    "$(ANI_ID_CLI_LIB=0 "$_install_tmp/bin/ani-id-cli-v1" --version)" \
-    "default install selects v1"
-assert_eq "v1" "$(cat "$_install_tmp/config/ani-id-cli/default")" \
-    "default install writes v1 to the config"
+assert_eq "$(_install_version ani-id-cli-v5)" \
+    "$(ANI_ID_CLI_LIB=0 "$_install_tmp/bin/ani-id-cli-v5" --version)" \
+    "default install selects v5"
+assert_eq "v5" "$(cat "$_install_tmp/config/ani-id-cli/default")" \
+    "default install writes v5 to the config"
 assert_contains "export PATH" "$_install_out" \
     "installer warns when the prefix is not in PATH"
 mkdir -p "$_install_tmp/state/ani-id-cli"
 printf 'keep-me\n' >"$_install_tmp/state/ani-id-cli/history"
+printf 'v1\n' >"$_install_tmp/config/ani-id-cli/default"
 _install_run --yes --lang en
 assert_eq "0" "$_install_status" "re-running the installer succeeds"
 assert_eq "keep-me" "$(cat "$_install_tmp/state/ani-id-cli/history")" \
     "re-running the installer does not touch history"
+assert_eq "v5" "$(cat "$_install_tmp/config/ani-id-cli/default")" \
+    "re-running the installer migrates an old default to v5"
 _install_clean
 
 # Explicit v2: only launcher + v2, config says v2.
@@ -69,35 +72,35 @@ _install_clean
 
 _install_new
 _install_run --yes --lang en --version all
-for _v in 1 2 3 4 6; do
+for _v in 1 2 3 4 5; do
     assert_eq "yes" "$([ -x "$_install_tmp/bin/ani-id-cli-v$_v" ] && echo yes)" \
         "--version all installs v$_v"
 done
-assert_eq "v1" "$(cat "$_install_tmp/config/ani-id-cli/default")" \
-    "--version all keeps v1 as the default"
+assert_eq "v5" "$(cat "$_install_tmp/config/ani-id-cli/default")" \
+    "--version all keeps v5 as the default"
 _install_clean
 
-# Explicit v6 and numeric 6.
+# Explicit v5 and numeric 5.
 _install_new
-_install_run --yes --lang en --version v6
-assert_eq "0" "$_install_status" "installer accepts --version v6"
-assert_eq "yes" "$([ -x "$_install_tmp/bin/ani-id-cli-v6" ] && echo yes)" \
-    "explicit install places v6"
+_install_run --yes --lang en --version v5
+assert_eq "0" "$_install_status" "installer accepts --version v5"
+assert_eq "yes" "$([ -x "$_install_tmp/bin/ani-id-cli-v5" ] && echo yes)" \
+    "explicit install places v5"
 assert_eq "no" "$([ -e "$_install_tmp/bin/ani-id-cli-v1" ] && echo yes || echo no)" \
-    "explicit v6 install does not place v1"
-assert_eq "$(_install_version ani-id-cli-v6)" \
+    "explicit v5 install does not place v1"
+assert_eq "$(_install_version ani-id-cli-v5)" \
     "$(ANI_ID_CLI_LIB=0 XDG_CONFIG_HOME="$_install_tmp/config" "$_install_tmp/bin/ani-id-cli" --version)" \
-    "launcher uses the installed v6"
-assert_eq "v6" "$(cat "$_install_tmp/config/ani-id-cli/default")" \
-    "explicit v6 install writes v6 to the config"
+    "launcher uses the installed v5"
+assert_eq "v5" "$(cat "$_install_tmp/config/ani-id-cli/default")" \
+    "explicit v5 install writes v5 to the config"
 _install_clean
 
 _install_new
-_install_run --yes --lang en --version 6
-assert_eq "yes" "$([ -x "$_install_tmp/bin/ani-id-cli-v6" ] && echo yes)" \
-    "numeric --version 6 installs v6"
-assert_eq "v6" "$(cat "$_install_tmp/config/ani-id-cli/default")" \
-    "numeric --version 6 writes v6 to the config"
+_install_run --yes --lang en --version 5
+assert_eq "yes" "$([ -x "$_install_tmp/bin/ani-id-cli-v5" ] && echo yes)" \
+    "numeric --version 5 installs v5"
+assert_eq "v5" "$(cat "$_install_tmp/config/ani-id-cli/default")" \
+    "numeric --version 5 writes v5 to the config"
 _install_clean
 
 # Invalid version installs nothing.
@@ -107,6 +110,8 @@ assert_eq "1" "$_install_status" "an unknown version exits non-zero"
 assert_eq "no" "$([ -e "$_install_tmp/bin/ani-id-cli" ] && echo yes || echo no)" \
     "an unknown version installs nothing"
 _install_clean
+
+
 
 # Prefix with a space.
 _install_new
@@ -120,11 +125,11 @@ _install_clean
 # List and help in both languages.
 _install_new
 _list_en="$(PATH="/usr/bin:/bin" sh ../install.sh --list --lang en 2>&1)"
-assert_contains "Recommended" "$_list_en" "--list marks v1 as Recommended in English"
+assert_contains "Recommended" "$_list_en" "--list marks v5 as Recommended in English"
 assert_contains "otakudesu.show" "$_list_en" "--list shows the v1 source name"
-assert_contains "sokuja.uk" "$_list_en" "--list shows the v6 source name"
+assert_contains "sokuja.uk" "$_list_en" "--list shows the v5 source name"
 _list_id="$(PATH="/usr/bin:/bin" sh ../install.sh --list --lang id 2>&1)"
-assert_contains "Rekomendasi" "$_list_id" "--list marks v1 as Rekomendasi in Indonesian"
+assert_contains "Rekomendasi" "$_list_id" "--list marks v5 as Rekomendasi in Indonesian"
 _help_id="$(PATH="/usr/bin:/bin" sh ../install.sh --help --lang id 2>&1)"
 assert_contains "Pemakaian" "$_help_id" "--help is translated to Indonesian"
 _lang_auto="$(LC_ALL= LC_MESSAGES= LANG=id_ID.UTF-8 PATH="/usr/bin:/bin" \
@@ -135,52 +140,52 @@ _install_clean
 
 # Interactive menu: choose v2.
 _install_new
-_install_out="$(printf '2\ny\n' | HOME="$_install_tmp/home" \
+_install_out="$(printf '3\ny\n' | HOME="$_install_tmp/home" \
     XDG_CONFIG_HOME="$_install_tmp/config" PATH="/usr/bin:/bin" \
     sh ../install.sh --prefix "$_install_tmp/bin" --no-deps --interactive --lang en 2>&1)"
 assert_eq "0" "$?" "interactive installer succeeds"
-assert_contains "Recommended" "$_install_out" "interactive menu marks v1 as Recommended"
+assert_contains "Recommended" "$_install_out" "interactive menu marks v5 as Recommended"
 assert_eq "yes" "$([ -x "$_install_tmp/bin/ani-id-cli-v2" ] && echo yes)" \
     "interactive menu installs the chosen v2"
 assert_eq "v2" "$(cat "$_install_tmp/config/ani-id-cli/default")" \
     "interactive menu remembers v2"
 _install_clean
 
-# Interactive menu: choose v6.
+# Interactive menu: choose v5.
 _install_new
-_install_out="$(printf '5\ny\n' | HOME="$_install_tmp/home" \
+_install_out="$(printf '1\ny\n' | HOME="$_install_tmp/home" \
     XDG_CONFIG_HOME="$_install_tmp/config" PATH="/usr/bin:/bin" \
     sh ../install.sh --prefix "$_install_tmp/bin" --no-deps --interactive --lang en 2>&1)"
-assert_eq "0" "$?" "interactive v6 installer succeeds"
-assert_eq "yes" "$([ -x "$_install_tmp/bin/ani-id-cli-v6" ] && echo yes)" \
-    "interactive menu choice 5 installs v6"
-assert_eq "v6" "$(cat "$_install_tmp/config/ani-id-cli/default")" \
-    "interactive menu remembers v6"
+assert_eq "0" "$?" "interactive v5 installer succeeds"
+assert_eq "yes" "$([ -x "$_install_tmp/bin/ani-id-cli-v5" ] && echo yes)" \
+    "interactive menu choice 1 installs v5"
+assert_eq "v5" "$(cat "$_install_tmp/config/ani-id-cli/default")" \
+    "interactive menu remembers v5"
 _install_clean
 
-# Interactive menu: choose all now at 6.
+# Interactive menu: choose all.
 _install_new
 _install_out="$(printf '6\ny\n' | HOME="$_install_tmp/home" \
     XDG_CONFIG_HOME="$_install_tmp/config" PATH="/usr/bin:/bin" \
     sh ../install.sh --prefix "$_install_tmp/bin" --no-deps --interactive --lang en 2>&1)"
-assert_eq "yes" "$([ -x "$_install_tmp/bin/ani-id-cli-v6" ] && echo yes)" \
-    "interactive menu choice 6 installs v6 with all"
-assert_eq "v1" "$(cat "$_install_tmp/config/ani-id-cli/default")" \
-    "interactive all keeps v1 as the default"
+assert_eq "yes" "$([ -x "$_install_tmp/bin/ani-id-cli-v5" ] && echo yes)" \
+    "interactive menu choice 6 installs v5 with all"
+assert_eq "v5" "$(cat "$_install_tmp/config/ani-id-cli/default")" \
+    "interactive all keeps v5 as the default"
 _install_clean
 
-# Interactive menu: Enter selects v1.
+# Interactive menu: Enter selects v5.
 _install_new
 _install_out="$(printf '\ny\n' | HOME="$_install_tmp/home" \
     XDG_CONFIG_HOME="$_install_tmp/config" PATH="/usr/bin:/bin" \
     sh ../install.sh --prefix "$_install_tmp/bin" --no-deps --interactive --lang en 2>&1)"
-assert_eq "yes" "$([ -x "$_install_tmp/bin/ani-id-cli-v1" ] && echo yes)" \
-    "Enter in the interactive menu installs v1"
+assert_eq "yes" "$([ -x "$_install_tmp/bin/ani-id-cli-v5" ] && echo yes)" \
+    "Enter in the interactive menu installs v5"
 _install_clean
 
 # Invalid choice retries, then installs v2.
 _install_new
-_install_out="$(printf '9\n2\ny\n' | HOME="$_install_tmp/home" \
+_install_out="$(printf '9\n3\ny\n' | HOME="$_install_tmp/home" \
     XDG_CONFIG_HOME="$_install_tmp/config" PATH="/usr/bin:/bin" \
     sh ../install.sh --prefix "$_install_tmp/bin" --no-deps --interactive --lang en 2>&1)"
 assert_contains "Invalid choice" "$_install_out" \
