@@ -45,6 +45,7 @@ Showcase
 - [v2: nimegami.id](#v2-nimegamiid)
 - [v3: anime-indo.lol](#v3-anime-indolol)
 - [v4: mirainime.com](#v4-mirainimecom)
+- [v6: sokuja.uk](#v6-sokujauk)
 - [FAQ](#faq)
 - [Kontribusi](#kontribusi)
 - [Lisensi](#lisensi)
@@ -75,6 +76,7 @@ coba versi lainnya:
 ani-id-cli-v2 "judul anime"   # nimegami.id
 ani-id-cli-v3 "judul anime"   # anime-indo.lol
 ani-id-cli-v4 "judul anime"   # mirainime.com
+ani-id-cli-v6 "judul anime"   # sokuja.uk
 ```
 
 Katalog tiap sumber berbeda. Kalau anime yang dicari tidak ada, atau daftar
@@ -106,7 +108,8 @@ sh install.id.sh
   2) v2 - nimegami.id
   3) v3 - anime-indo.lol
   4) v4 - mirainime.com
-  5) semua sumber (v1-v4)
+  5) v6 - sokuja.uk
+  6) semua sumber (v1-v4, v6)
 ```
 
 Atau langsung sebutkan pilihannya:
@@ -120,7 +123,7 @@ launcher membacanya. `ANI_ID_DEFAULT` tetap menimpa nilainya.
 
 | Opsi | Default | Keterangan |
 | --- | --- | --- |
-| `--version v1\|v2\|v3\|v4\|all` | `v1` | Sumber yang dipasang (v1 direkomendasikan) |
+| `--version v1\|v2\|v3\|v4\|v6\|all` | `v1` | Sumber yang dipasang (v1 direkomendasikan) |
 | `--prefix DIR` | `~/.local/bin` | Folder instalasi |
 | `--lang en\|id` | locale | Bahasa installer |
 | `--yes` | mati | Lewati menu dan konfirmasi |
@@ -187,8 +190,8 @@ chmod +x ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v1
 ```
 
 `ani-id-cli` adalah launcher dan `ani-id-cli-v1` adalah sumber rekomendasi yang
-dijalankannya. Pasang juga `ani-id-cli-v2`, `ani-id-cli-v3`, atau
-`ani-id-cli-v4` kalau ingin katalog lainnya.
+dijalankannya. Pasang juga `ani-id-cli-v2`, `ani-id-cli-v3`, `ani-id-cli-v4`,
+atau `ani-id-cli-v6` kalau ingin katalog lainnya.
 
 Pastikan `~/.local/bin` ada di `PATH`.
 
@@ -267,8 +270,8 @@ chmod +x ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v1
 ```
 
 `ani-id-cli` adalah launcher dan `ani-id-cli-v1` adalah sumber rekomendasi yang
-dijalankannya. Pasang juga `ani-id-cli-v2`, `ani-id-cli-v3`, atau
-`ani-id-cli-v4` kalau ingin katalog lainnya.
+dijalankannya. Pasang juga `ani-id-cli-v2`, `ani-id-cli-v3`, `ani-id-cli-v4`,
+atau `ani-id-cli-v6` kalau ingin katalog lainnya.
 
 Pastikan `~/.local/bin` ada di `PATH`.
 
@@ -293,7 +296,7 @@ Pastikan `~/.local/bin` ada di `PATH`.
   ```sh
   rm -f ~/.local/bin/ani-id-cli ~/.local/bin/ani-id-cli-v1 \
         ~/.local/bin/ani-id-cli-v2 ~/.local/bin/ani-id-cli-v3 \
-        ~/.local/bin/ani-id-cli-v4
+        ~/.local/bin/ani-id-cli-v4 ~/.local/bin/ani-id-cli-v6
   ```
 
 - Termux:
@@ -301,14 +304,14 @@ Pastikan `~/.local/bin` ada di `PATH`.
   ```sh
   rm -f "$PREFIX/bin/ani-id-cli" "$PREFIX/bin/ani-id-cli-v1" \
         "$PREFIX/bin/ani-id-cli-v2" "$PREFIX/bin/ani-id-cli-v3" \
-        "$PREFIX/bin/ani-id-cli-v4"
+        "$PREFIX/bin/ani-id-cli-v4" "$PREFIX/bin/ani-id-cli-v6"
   ```
 
 Hapus riwayat tontonan:
 
 ```sh
 rm -rf ~/.local/state/ani-id-cli
-rm -rf ~/.local/state/ani-id-cli-v2 ~/.local/state/ani-id-cli-v3 ~/.local/state/ani-id-cli-v4
+rm -rf ~/.local/state/ani-id-cli-v2 ~/.local/state/ani-id-cli-v3 ~/.local/state/ani-id-cli-v4 ~/.local/state/ani-id-cli-v6
 ```
 
 </details>
@@ -332,6 +335,7 @@ ani-id-cli-v1 -U
 ani-id-cli-v2 -U
 ani-id-cli-v3 -U
 ani-id-cli-v4 -U
+ani-id-cli-v6 -U
 ```
 
 Set `ANI_ID_UPDATE_URL` untuk menunjuk salinan lain (dipakai oleh tes).
@@ -383,7 +387,7 @@ Setelah memutar episode, tersedia menu `next`, `replay`, `previous`,
 | Variabel | Default | Keterangan |
 | --- | --- | --- |
 | `ANI_ID_BASE` | domain masing-masing | Ganti domain sumber (`https://otakudesu.show/` untuk default v1) |
-| `ANI_ID_DEFAULT` | `v1` | Sumber yang dijalankan launcher `ani-id-cli` (`v1`–`v4`) |
+| `ANI_ID_DEFAULT` | `v1` | Sumber yang dijalankan launcher `ani-id-cli` (`v1`–`v4` atau `v6`) |
 | `ANI_ID_CONFIG` | `~/.config/ani-id-cli/default` | File yang ditulis installer dan dibaca launcher |
 | `ANI_ID_PLAYER` | `mpv` lalu `vlc` | Player |
 | `ANI_ID_PLAYER_FLAGS` | kosong | Argumen tambahan untuk player |
@@ -409,8 +413,8 @@ ANI_ID_DEFAULT=v3 ani-id-cli one piece   # sama, lewat launcher
 v1 dipilih jadi default karena otakudesu.show adalah sumber yang paling lama
 berjalan dan punya katalog back-catalogue paling dalam dengan tautan episode
 yang stabil. Kalau situs default sedang down atau judulnya tidak ada, coba
-`ani-id-cli-v2`, `ani-id-cli-v3`, atau `ani-id-cli-v4`; masing-masing mengambil
-dari situs berbeda.
+`ani-id-cli-v2`, `ani-id-cli-v3`, `ani-id-cli-v4`, atau `ani-id-cli-v6`;
+masing-masing mengambil dari situs berbeda.
 
 ## v1: otakudesu.show
 
@@ -535,6 +539,36 @@ Riwayat disimpan terpisah di `~/.local/state/ani-id-cli-v4/history`.
 Untuk unduh, `yt-dlp` diutamakan. Kalau tidak ada, `ffmpeg` menyalin stream
 HLS; mp4 langsung memakai `curl` sebagai cadangan.
 
+## v6: sokuja.uk
+
+`ani-id-cli-v6` adalah sumber keenam opsional, mengambil data dari
+[sokuja.uk](https://x7.sokuja.uk). Ini bukan default; `ani-id-cli` tetap
+menjalankan v1 (otakudesu.show) kecuali kamu mengubahnya. Alur dan opsinya
+sama.
+
+```sh
+ani-id-cli-v6 one piece
+ani-id-cli-v6 -q 720p -e 5-7 "black clover season 2"
+ani-id-cli-v6 -d -e 1 "chainsaw man"
+ani-id-cli-v6 -c
+ani-id-cli-v6 --debug -e 1 naruto
+```
+
+Pasang sendiri dengan `--version v6` (atau `--version 6`), atau bersama semua
+sumber dengan `--version all`. Supaya launcher memakai v6 secara default, set
+`ANI_ID_DEFAULT=v6` atau jalankan installer dengan `--version v6`. Base URL
+bisa diganti dengan `ANI_ID_BASE` (default `https://x7.sokuja.uk`).
+
+Kualitasnya `best`, `1080p`, `720p`, `480p`, dan `360p`. Pencarian memakai API
+JSON situs, dan halaman anime memuat daftar episode lengkap. Playback episode
+mengambil mirror mp4 langsung dari API mirrors JSON. `best` memilih resolusi
+tertinggi yang tersedia; kualitas tetap mencoba resolusi itu, lalu terdekat di
+bawahnya, lalu yang tertinggi, dan memberi peringatan saat jatuh ke resolusi
+lain. Kalau host mirror gagal, CLI mencoba URL yang sama di host lain dalam
+entri `videoHostFallbackGroups` yang sama. Riwayat disimpan terpisah di
+`~/.local/state/ani-id-cli-v6/history`. Untuk unduh, `yt-dlp` diutamakan dan
+kalau tidak ada memakai `curl`.
+
 ## FAQ
 
 <details>
@@ -577,6 +611,6 @@ MIT. Lihat [LICENSE](LICENSE).
 ## Disclaimer
 
 Proyek ini hanya alat bantu klien. Tidak ada video yang di-host di sini.
-Seluruh konten berasal dari otakudesu.show, nimegami.id, anime-indo.lol, dan
-pihak ketiga; gunakan dengan bijak dan patuhi hukum yang berlaku di wilayah
-Anda.
+Seluruh konten berasal dari otakudesu.show, nimegami.id, anime-indo.lol,
+mirainime.com, sokuja.uk, dan pihak ketiga; gunakan dengan bijak dan patuhi
+hukum yang berlaku di wilayah Anda.

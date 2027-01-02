@@ -5,7 +5,7 @@
 # default from ANI_ID_DEFAULT, then the config file
 # ${ANI_ID_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/ani-id-cli/default},
 # then v1. Install ani-id-cli-v1 next to this script, or pick another source
-# with ANI_ID_DEFAULT=v1|v2|v3|v4.
+# with ANI_ID_DEFAULT=v1|v2|v3|v4|v6.
 # Each ani-id-cli-vN script still works on its own and has its own -U and
 # history directory.
 
@@ -15,17 +15,17 @@ if [ -z "$default_version" ]; then
     if [ -r "$_default_file" ]; then
         _default_version="$(sed -n '1p' "$_default_file" 2>/dev/null | tr -d ' \t\r')"
         case "$_default_version" in
-            [1-4]) default_version="v$_default_version" ;;
-            v[1-4]) default_version="$_default_version" ;;
+            [1-46]) default_version="v$_default_version" ;;
+            v[1-46]) default_version="$_default_version" ;;
         esac
     fi
 fi
 default_version="${default_version:-v1}"
 case "$default_version" in
-    [1-4]) default_version="v$default_version" ;;
-    v[1-4]) ;;
+    [1-46]) default_version="v$default_version" ;;
+    v[1-46]) ;;
     *)
-        printf 'ani-id-cli: unknown ANI_ID_DEFAULT=%s (use v1, v2, v3, or v4)\n' \
+        printf 'ani-id-cli: unknown ANI_ID_DEFAULT=%s (use v1, v2, v3, v4, or v6)\n' \
             "$default_version" >&2
         exit 1
         ;;

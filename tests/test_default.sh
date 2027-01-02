@@ -5,7 +5,7 @@
 _tmp_default="$(mktemp -d 2>/dev/null || mktemp -d -t ani-id-default)"
 cp ../ani-id-cli "$_tmp_default/ani-id-cli"
 chmod 755 "$_tmp_default/ani-id-cli"
-for _v in 1 2 3 4; do
+for _v in 1 2 3 4 6; do
     printf '#!/bin/sh\nprintf "v%s %%s\\n" "$*"\n' "$_v" >"$_tmp_default/ani-id-cli-v$_v"
     chmod 755 "$_tmp_default/ani-id-cli-v$_v"
 done
@@ -17,6 +17,10 @@ assert_eq "v3 one piece" "$(ANI_ID_DEFAULT=v3 PATH="$_path" "$_tmp_default/ani-i
     "default launcher accepts a vN override"
 assert_eq "v2 one piece" "$(ANI_ID_DEFAULT=2 PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
     "default launcher accepts a numeric override"
+assert_eq "v6 one piece" "$(ANI_ID_DEFAULT=v6 PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
+    "default launcher accepts v6 override"
+assert_eq "v6 one piece" "$(ANI_ID_DEFAULT=6 PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
+    "default launcher accepts numeric 6 override"
 
 ln -s "$_tmp_default/ani-id-cli" "$_tmp_default/launcher-link"
 assert_eq "v1 one piece" "$(PATH="$_path" "$_tmp_default/launcher-link" one piece)" \
@@ -34,6 +38,16 @@ assert_eq "v2 one piece" \
 assert_eq "v3 one piece" \
     "$(ANI_ID_DEFAULT=v3 XDG_CONFIG_HOME="$_tmp_default/config" PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
     "ANI_ID_DEFAULT overrides the configured default"
+
+printf 'v6\n' >"$_tmp_default/config/ani-id-cli/default"
+assert_eq "v6 one piece" \
+    "$(XDG_CONFIG_HOME="$_tmp_default/config" PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
+    "launcher reads v6 from the config file"
+
+printf '6\n' >"$_tmp_default/config/ani-id-cli/default"
+assert_eq "v6 one piece" \
+    "$(XDG_CONFIG_HOME="$_tmp_default/config" PATH="$_path" "$_tmp_default/ani-id-cli" one piece)" \
+    "launcher reads numeric 6 from the config file"
 
 printf 'nope\n' >"$_tmp_default/config/ani-id-cli/default"
 assert_eq "v1 one piece" \
