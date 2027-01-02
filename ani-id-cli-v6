@@ -56,12 +56,12 @@ json_unescape() {
 parse_search() {
     tr -d '\r' |
         tr '\n' ' ' |
-        sed 's/},{/}\
+        sed 's/}[[:space:]]*,[[:space:]]*{/}\
 {/g' |
         while IFS= read -r _rec || [ -n "$_rec" ]; do
             [ -z "$_rec" ] && continue
-            _s="$(printf '%s' "$_rec" | sed -nE 's/.*"slug":"([^"]*)".*/\1/p' | head -n 1 | json_unescape)"
-            _t="$(printf '%s' "$_rec" | sed -nE 's/.*"title":"(([^"\\]|\\.)*)".*/\1/p' | head -n 1 | json_unescape)"
+            _s="$(printf '%s' "$_rec" | sed -nE 's/.*"slug"[[:space:]]*:[[:space:]]*"([^"]*)".*/\1/p' | head -n 1 | json_unescape)"
+            _t="$(printf '%s' "$_rec" | sed -nE 's/.*"title"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)".*/\1/p' | head -n 1 | json_unescape)"
             [ -z "$_s" ] && continue
             [ -z "$_t" ] && continue
             printf '/anime/%s/\t%s\n' "$_s" "$_t"
@@ -76,12 +76,90 @@ parse_episodes() {
     tr -d '\r' |
         sed 's/\\"/"/g' |
         tr '\n' ' ' |
-        sed 's/},{/},\
-{/g' |
+        awk '
+        BEGIN { q = sprintf("%c", 34); bs = sprintf("%c", 92) }
+        { s = s $0 }
+        END {
+            n = length(s)
+            pos = 1
+            key = q "episodes" q
+            while (pos <= n) {
+                idx = index(substr(s, pos), key)
+                if (idx == 0) break
+                pos = pos + idx + length(key) - 1
+                while (pos <= n) {
+                    c = substr(s, pos, 1)
+                    if (c == " " || c == "\t") pos++
+                    else break
+                }
+                if (substr(s, pos, 1) == ":") pos++
+                while (pos <= n) {
+                    c = substr(s, pos, 1)
+                    if (c == " " || c == "\t") pos++
+                    else break
+                }
+                if (substr(s, pos, 1) != "[") continue
+                pos++
+                started = 0
+                brace = 0
+                in_str = 0
+                esc = 0
+                obj = ""
+                while (pos <= n) {
+                    c = substr(s, pos, 1)
+                    if (in_str) {
+                        if (started) obj = obj c
+                        if (esc) esc = 0
+                        else if (c == bs) esc = 1
+                        else if (c == q) in_str = 0
+                        pos++
+                        continue
+                    }
+                    if (c == q) {
+                        in_str = 1
+                        if (started) obj = obj c
+                        pos++
+                        continue
+                    }
+                    if (!started) {
+                        if (c == "{") {
+                            started = 1
+                            brace = 1
+                            obj = c
+                        } else if (c == "]") {
+                            pos++
+                            break
+                        }
+                        pos++
+                        continue
+                    }
+                    obj = obj c
+                    if (c == "{") {
+                        brace++
+                    } else if (c == "}") {
+                        brace--
+                        if (brace == 0) {
+                            print obj
+                            started = 0
+                            obj = ""
+                        }
+                    }
+                    pos++
+                }
+                break
+            }
+        }
+        ' |
         while IFS= read -r _rec || [ -n "$_rec" ]; do
             [ -z "$_rec" ] && continue
-            _slug="$(printf '%s' "$_rec" | sed -nE 's/.*"slug":"([^"]+)".*/\1/p' | head -n 1)"
-            _num="$(printf '%s' "$_rec" | sed -nE 's/.*"episodeNumber":([0-9]+).*/\1/p' | head -n 1)"
+            _slug="$(printf '%s' "$_rec" |
+                grep -oE '"slug"[[:space:]]*:[[:space:]]*"[^"]+"' |
+                head -n 1 |
+                sed -E 's/.*"([^"]+)"$/\1/')"
+            _num="$(printf '%s' "$_rec" |
+                grep -oE '"episodeNumber"[[:space:]]*:[[:space:]]*[0-9]+' |
+                head -n 1 |
+                sed -E 's/.*:[[:space:]]*//')"
             case "$_num" in
                 '' | 0 | 0*) continue ;;
             esac
@@ -96,27 +174,27 @@ parse_episodes() {
 parse_episode_id() {
     tr -d '\r' |
         sed 's/\\"/"/g' |
-        grep -oE '"episodeId":[0-9]+' |
+        grep -oE '"episodeId"[[:space:]]*:[[:space:]]*[0-9]+' |
         head -n 1 |
-        cut -d: -f2
+        sed -E 's/.*:[[:space:]]*//'
 }
 
 # mirrors JSON: <height><TAB><embedUrl> for playable mp4/raw entries.
 parse_mirrors() {
     tr -d '\r' |
         tr '\n' ' ' |
-        sed 's/},{/}\
+        sed 's/}[[:space:]]*,[[:space:]]*{/}\
 {/g' |
         while IFS= read -r _rec || [ -n "$_rec" ]; do
             [ -z "$_rec" ] && continue
-            _type="$(printf '%s' "$_rec" | sed -nE 's/.*"embedType":"([^"]*)".*/\1/p' | head -n 1)"
+            _type="$(printf '%s' "$_rec" | sed -nE 's/.*"embedType"[[:space:]]*:[[:space:]]*"([^"]*)".*/\1/p' | head -n 1)"
             case "$_type" in
                 mp4 | raw) ;;
                 *) continue ;;
             esac
-            _h="$(printf '%s' "$_rec" | sed -nE 's/.*"quality":"([0-9]+)p".*/\1/p' | head -n 1)"
+            _h="$(printf '%s' "$_rec" | sed -nE 's/.*"quality"[[:space:]]*:[[:space:]]*"([0-9]+)p".*/\1/p' | head -n 1)"
             [ -z "$_h" ] && continue
-            _u="$(printf '%s' "$_rec" | sed -nE 's/.*"embedUrl":"(([^"\\]|\\.)*)".*/\1/p' | head -n 1 | json_unescape)"
+            _u="$(printf '%s' "$_rec" | sed -nE 's/.*"embedUrl"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)".*/\1/p' | head -n 1 | json_unescape)"
             [ -z "$_u" ] && continue
             printf '%s\t%s\n' "$_h" "$_u"
         done
@@ -129,7 +207,13 @@ parse_host_groups() {
         *'"videoHostFallbackGroups"'*) ;;
         *) return 0 ;;
     esac
-    _pg="$(printf '%s' "$_pg" | sed 's/.*"videoHostFallbackGroups":\[//')"
+    _pg="$(printf '%s' "$_pg" |
+        sed -E 's/.*"videoHostFallbackGroups"[[:space:]]*:[[:space:]]*//')"
+    case "$_pg" in
+        \[*) _pg="${_pg#?}" ;;
+        *) return 0 ;;
+    esac
+    _pg="$(printf '%s' "$_pg" | tr -d '[:space:]')"
     _pg="$(printf '%s' "$_pg" | sed 's/\]\].*//')"
     _pg="$(printf '%s' "$_pg" | sed 's/\],\[/]\
 [/g')"
@@ -463,20 +547,17 @@ resolve_video() {
     case "$_want_q" in
         "" | best)
             _want_h=""
-            _pick_arg=9999
+            _h_list="$_heights"
             ;;
         *)
             _want_h="${_want_q%p}"
-            _pick_arg="$_want_h"
+            _exact="$(printf '%s\n' "$_heights" | awk -v h="$_want_h" '$1 + 0 == h + 0')"
+            _lower="$(printf '%s\n' "$_heights" | awk -v h="$_want_h" '$1 + 0 < h + 0')"
+            _higher="$(printf '%s\n' "$_heights" | awk -v h="$_want_h" '$1 + 0 > h + 0')"
+            _h_list="$_exact $_lower $_higher"
             ;;
     esac
-    _h_pref="$(printf '%s\n' "$_sources" | pick_height "$_pick_arg")"
-    [ -n "$_h_pref" ] || return 1
-    _h_list="$_h_pref"
-    for _h in $_heights; do
-        [ "$_h" = "$_h_pref" ] && continue
-        _h_list="$_h_list $_h"
-    done
+    [ -n "$_h_list" ] || return 1
 
     for _h in $_h_list; do
         _video="$(try_mirrors "$_h" "$_sources")"
